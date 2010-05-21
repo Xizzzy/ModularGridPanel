@@ -112,18 +112,23 @@
 			
 			public function callApp():void {
 				//check host here if need
-				
-				PhotoshopApp.createDoc(conditions["baseline_height"], conditions["module_width"], conditions["module_baselines"], conditions["gutter_width"], guides.selected);
+				/*
+				[Bindable]
+				private var hostName:String = HostObject.mainExtension;
+				hostName.indexOf('photoshop') > -1
+				*/
+				var photoshop:PhotoshopApp = new PhotoshopApp();
+				photoshop.createDoc(conditions["baseline_height"], conditions["module_width"], conditions["module_baselines"], conditions["gutter_width"], guides.selected);
 			}
 		]]>
 	</mx:Script>
 	
 	<mx:Label x="10" y="12" text="Line Height" width="92"/>
-	<mx:NumericStepper x="110" y="10" width="50" id="baseline_height" enabled="true" textAlign="right" minimum="5" maximum="50"/>
+	<mx:NumericStepper x="110" y="10" width="50" id="baseline_height" enabled="true" textAlign="right" maximum="50" minimum="1"/>
 	<mx:Label x="10" y="52" text="Module width" width="92"/>
-	<mx:NumericStepper x="110" y="50" width="50" id="module_width" enabled="true" textAlign="right" maximum="300" minimum="5"/>
+	<mx:NumericStepper x="110" y="50" width="50" id="module_width" enabled="true" textAlign="right" maximum="300" minimum="0"/>
 	<mx:Label x="10" y="92" text="Module height" width="92"/>
-	<mx:NumericStepper x="110" y="90" width="50" id="module_baselines" enabled="true" textAlign="right" minimum="1" maximum="10"/>
+	<mx:NumericStepper x="110" y="90" width="50" id="module_baselines" enabled="true" textAlign="right" maximum="10" minimum="0"/>
 	<mx:Label x="10" y="132" text="Gutters" width="92"/>
 	<mx:NumericStepper x="110" y="130" width="50" id="gutter_width" enabled="true" textAlign="right" maximum="80" minimum="0"/>
 	<mx:HRule x="10" y="175" width="150"/>

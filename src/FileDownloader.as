@@ -23,8 +23,8 @@ package
 		private var urlStream:URLStream;
 		private var fileData:ByteArray;
 		private var fileStream:FileStream;
-		private var file:File;
-		//public var file:File;
+		//private var file:File;
+		public var file:File;
 		
 		private var urlFile:String;
 		private var saveTo:String;
@@ -34,6 +34,8 @@ package
 		public var defaultBufferSize:uint;
 		
 		public static const BUFFER_READY:String = "bufferReady";
+		
+		public static const COMPLETE:String = "complete";
 		
 		//[Bindable]
 		
@@ -55,6 +57,7 @@ package
 		public function download():void
 		{
 			file = File.applicationStorageDirectory.resolvePath(saveTo);
+			//file = new File("./"+saveTo);
 			/*
 			if(file.exists){
 				Alert.show("File '"+saveTo+"' exists, rewrite?","File",Alert.YES|Alert.CANCEL,null,openFileCloseHandler);
@@ -94,12 +97,18 @@ package
 			urlStream = new URLStream();
 			
 			urlStream.addEventListener(ProgressEvent.PROGRESS, writeFile);
-			urlStream.addEventListener(Event.COMPLETE, function(event:Event):void{fileStream.close();});
-			urlStream.addEventListener(IOErrorEvent.IO_ERROR,ioError);
+			urlStream.addEventListener(Event.COMPLETE, downloadComplete);
+			urlStream.addEventListener(IOErrorEvent.IO_ERROR, ioError);
 			
 			urlStream.load(req);
 			
 			bufferDownloaded = false;
+		}
+		
+		private function downloadComplete(event:Event):void
+		{
+			fileStream.close();
+			dispatchEvent(new Event(FileDownloader.COMPLETE));
 		}
 		/*
 		private function openFileCloseHandler(event:CloseEvent):void

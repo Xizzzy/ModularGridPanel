@@ -1,57 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ExtensionManifest Version="2.0" ExtensionBundleId="com.xizzzy.modulargrid" ExtensionBundleVersion="1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-
-	<Author>Egor Bolshakov aka Xizzzy</Author>
-	<Contact>mailto:xizzzy@gmail.com</Contact>
-
-	<ExtensionList>
-		<Extension Id="com.xizzzy.modulargrid.loader" Version="0.1" />
-	</ExtensionList>
-
-	<ExecutionEnvironment>
-		<HostList>
-			<Host Name="PHSP" Version="12" />
-		</HostList>
-		<LocaleList>
-			<Locale Code="All" />
-		</LocaleList>
-		<RequiredRuntimeList>
-			<RequiredRuntime Name="CSXS" Version="2.0" />
-		</RequiredRuntimeList>
-	</ExecutionEnvironment>
-
-	<DispatchInfoList>
-		<Extension Id="com.xizzzy.modulargrid.loader">
-			<DispatchInfo>
-				<Resources>
-					<SwfPath>./ModularGrid.swf</SwfPath>
-				</Resources>
-				<Lifecycle>
-					<AutoVisible>true</AutoVisible>
-				</Lifecycle>
-				<UI>
-					<Type>Panel</Type>
-					<Menu>ModularGrid</Menu>
-					<Geometry>
-						<Size>
-							<Height>380</Height>
-							<Width>540</Width>
-						</Size>
-						<MaxSize>
-							<Height>380</Height>
-							<Width>540</Width>
-						</MaxSize>
-						<MinSize>
-							<Height>380</Height>
-							<Width>540</Width>
-						</MinSize>
-					</Geometry>
-					<Icons>
-						<Icon Type="Normal">./modulargrid_N.png</Icon>
-						<Icon Type="Rollover">./modulargrid_R.png</Icon>
-					</Icons>
-				</UI>
-			</DispatchInfo>
-		</Extension>
-	</DispatchInfoList>
+<ExtensionManifest Version="2.0" ExtensionBundleId="com.xizzzy.modulargrid" ExtensionBundleVersion="0.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Author>Egor Bolshakov [Xizzzy]</Author>
+  <Contact>mailto:xizzzy@gmail.com</Contact>
+  <ExtensionList>
+    <Extension Id="com.xizzzy.modulargrid.panel" Version="0.1.0"/>
+  </ExtensionList>
+  <ExecutionEnvironment>
+    <HostList>
+      <Host Name="PHSP" Version="12.0"/>
+      <Host Name="PHXS" Version="12.0"/>
+    </HostList>
+    <LocaleList>
+      <Locale Code="All" />
+    </LocaleList>
+    <RequiredRuntimeList>
+      <RequiredRuntime Name="CSXS" Version="2.0"/>
+    </RequiredRuntimeList>
+  </ExecutionEnvironment>
+  <DispatchInfoList>
+    <Extension Id="com.xizzzy.modulargrid.panel">
+      <DispatchInfo>
+        <Resources>
+          <SwfPath>./ModularGridPanel.swf</SwfPath>
+        </Resources>
+        <Lifecycle>
+          <AutoVisible>true</AutoVisible>
+        </Lifecycle>
+        <UI>
+          <Type>Panel</Type>
+          <Menu>Modular Grid</Menu>
+          <Geometry>
+          	<Size>
+            	<Height>380</Height> 
+            	<Width>540</Width>
+          	</Size> 
+          	<MaxSize>
+          		<Height>380</Height> 
+            	<Width>540</Width>
+          	</MaxSize>
+      		<MinSize>
+	          	<Height>380</Height> 
+	            <Width>540</Width>
+	    	</MinSize>
+	   	 </Geometry>
+          <Icons>
+            <Icon Type="Normal">./PP_modulargrid_N.png</Icon>
+            <Icon Type="RollOver">./PP_modulargrid_R.png</Icon>
+          </Icons>
+        </UI>
+      </DispatchInfo>
+      
+    </Extension>
+  </DispatchInfoList>
 </ExtensionManifest>
