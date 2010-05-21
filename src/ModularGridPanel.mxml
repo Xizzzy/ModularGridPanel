@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mx:WindowedApplication xmlns:mx="http://www.adobe.com/2006/mxml" 
+						layout="absolute" 
+						showStatusBar="false" 
+						creationComplete="initApp();" 
+						minWidth="540" 
+						minHeight="380">
+	
+	<mx:Style source="scope_skins.css"/>
+	
+	<mx:Script>
+		<![CDATA[
+			import com.adobe.csxs.core.CSXSInterface;
+			import com.adobe.csxs.events.*;
+			import com.adobe.csxs.types.*;
+			
+			import flash.display.Bitmap;
+			import flash.display.BitmapData;
+			import flash.display.Graphics;
+			import flash.display.Sprite;
+			import flash.geom.Rectangle;
+			
+			import skins.Styles;
+			//import 
+			
+			private var conditions:Object = {
+				baseline_height:18,
+				module_width:60,
+				module_baselines:4,
+				gutter_width:18
+			};
+			
+			private var aboutURL:String = "http://grid.xizzzy.ru/";
+			
+			private function initApp():void {
+				StyleManager.getStyleDeclaration("global").setStyle("fontFamily", Styles.getFont());
+				
+				for(var i:String in conditions){
+					this[i].value = conditions[i];
+					this[i].addEventListener(Event.CHANGE, numericStepperListener);
+					//this[i].addEventListener(TextEvent.TEXT_INPUT, NumericStepperListener);
+				}
+				drawGrid();
+				
+				var xmlMenu:XML =
+					<Menu>
+						<MenuItem Label="About"/>
+					</Menu>;
+				CSXSInterface.getInstance().setPanelMenu(xmlMenu);
+				CSXSInterface.getInstance().addEventListener(MenuClickEvent.FLYOUT_MENU_CLICK, menuClickHandler);
+			}
+			
+			public function menuClickHandler(event:MenuClickEvent):void {
+				switch (event.menuName)
+				{
+					case "About":
+						var urlToNav:URLRequest = new URLRequest(aboutURL);
+						navigateToURL(urlToNav);
+						break;
+					default:
+						trace("clicked " + event.menuName);
+				}
+			}
+			
+			public function numericStepperListener(event:Event):void {
+				conditions[event.currentTarget.id] = event.currentTarget.value;
+				drawGrid();
+			}
+			
+			public function drawGrid():void {
+				var total_width:Number = conditions["module_width"] + conditions["gutter_width"];
+				var total_baselines:Number = conditions["module_baselines"] + 1;
+				var total_height:Number = conditions["baseline_height"] * total_baselines;
+				var module_height:Number = conditions["baseline_height"] * conditions["module_baselines"];
+				
+				var _bmpData:BitmapData = new BitmapData(total_width, total_height, false, 0xfff2f2);
+				
+				var _rect:Rectangle = new Rectangle(0, 0, conditions["module_width"], module_height);
+				_bmpData.fillRect(_rect, 0xffe6e6);
+				
+				_rect = new Rectangle(conditions["module_width"], module_height, conditions["gutter_width"], conditions["baseline_height"]);
+				_bmpData.fillRect(_rect, 0xffffff);
+				
+				for(var i:Number = 1; i <=total_baselines; i++){
+					_rect = new Rectangle(0, conditions["baseline_height"] * i - 1, total_width, 1);
+					_bmpData.fillRect(_rect, 0xe8bebe);
+				}
+				
+				if(guides.selected == true){
+					_rect = new Rectangle(0, conditions["baseline_height"] * conditions["module_baselines"] - 1, total_width, 1);
+					_bmpData.fillRect(_rect, 0x4affff);
+					
+					_rect = new Rectangle(0, conditions["baseline_height"] * total_baselines - 1, total_width, 1);
+					_bmpData.fillRect(_rect, 0x4affff);
+					
+					_rect = new Rectangle(0, 0, 1, total_height);
+					_bmpData.fillRect(_rect, 0x4affff);
+					
+					_rect = new Rectangle(conditions["module_width"], 0, 1, total_height);
+					_bmpData.fillRect(_rect, 0x4affff);
+				}
+				
+				//var _bmp:Bitmap = new Bitmap( _bmpData );
+				//look.addChild(_bmp);
+				
+				var _sprite:Sprite = new Sprite();
+				_sprite.graphics.beginBitmapFill(_bmpData, null, true, false);
+				_sprite.graphics.drawRect(0, 0, 360, 360);
+				_sprite.graphics.endFill();
+				look.addChild(_sprite);
+			}
+			
+			public function callApp():void {
+				//check host here if need
+				
+				PhotoshopApp.createDoc(conditions["baseline_height"], conditions["module_width"], conditions["module_baselines"], conditions["gutter_width"], guides.selected);
+			}
+		]]>
+	</mx:Script>
+	
+	<mx:Label x="10" y="12" text="Line Height" width="92"/>
+	<mx:NumericStepper x="110" y="10" width="50" id="baseline_height" enabled="true" textAlign="right" minimum="5" maximum="50"/>
+	<mx:Label x="10" y="52" text="Module width" width="92"/>
+	<mx:NumericStepper x="110" y="50" width="50" id="module_width" enabled="true" textAlign="right" maximum="300" minimum="5"/>
+	<mx:Label x="10" y="92" text="Module height" width="92"/>
+	<mx:NumericStepper x="110" y="90" width="50" id="module_baselines" enabled="true" textAlign="right" minimum="1" maximum="10"/>
+	<mx:Label x="10" y="132" text="Gutters" width="92"/>
+	<mx:NumericStepper x="110" y="130" width="50" id="gutter_width" enabled="true" textAlign="right" maximum="80" minimum="0"/>
+	<mx:HRule x="10" y="175" width="150"/>
+	<mx:CheckBox x="10" y="185" label="Create guides" selected="false" id="guides" click="drawGrid();"/>
+	<mx:Button x="25" y="345" label="Create grid" click="callApp();"/>
+	<mx:UIComponent x="170" y="10" width="360" height="360" id="look" styleName="look"/>
+</mx:WindowedApplication>
