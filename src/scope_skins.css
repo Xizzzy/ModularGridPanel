@@ -1,19 +1,19 @@
 global
 {
 	color: #333333;
-	fontFamily: MyriadPro;
+	fontFamily: Tahoma;
 	fontWeight: normal;
-	fontSize: 11;
+	fontSize: 10;
 	themeColor: #70B2EE;
 	focusThickness: 1;
 	focusRoundedCorners: 0;
 }
 
 WindowedApplication {
-	paddingLeft: 10px;
-	paddingRight: 10px;
-	paddingTop: 10px;
-	paddingBottom: 10px;
+	paddingLeft: 5px;
+	paddingRight: 5px;
+	paddingTop: 5px;
+	paddingBottom: 5px;
 	horizontalAlign: "left";
 	backgroundImage: "";
 	backgroundColor: #D6D6D6;
@@ -182,9 +182,26 @@ HRule
 	shadowColor: #e4e4e4;
 }
 
-.look
+VRule
 {
-	borderStyle: outset;
-	borderColor: #000000;
-	backgroundColor: #ffffff;
+	strokeColor: #909090;
+	shadowColor: #e4e4e4;
+}
+
+TextInput
+{
+	border-style: solid;
+	border-color: #a5acb2;
+	text-align: right;
+}
+
+DragScrollingCanvas
+{
+	border-style: solid;
+	border-color: #a5acb2;
+}
+
+.slider
+{
+	
 }

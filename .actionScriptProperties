@@ -12,6 +12,7 @@
       <libraryPathEntry kind="3" linkType="1" path="C:/CreativeSuiteSDK/libs/csaw_photoshop.swc" useDefaultLinkType="false"/>
       <libraryPathEntry kind="3" linkType="1" path="C:/CreativeSuiteSDK/libs/CSXSLibrary-2.0-sdk-3.4-public.swc" useDefaultLinkType="false"/>
       <libraryPathEntry kind="3" linkType="2" path="C:/CreativeSuiteSDK/libs/apedelta.swc" useDefaultLinkType="false"/>
+      <libraryPathEntry kind="3" linkType="1" path="C:/flexlib/flexlib.swc" useDefaultLinkType="false"/>
     </libraryPath>
     <sourceAttachmentPath/>
   </compiler>

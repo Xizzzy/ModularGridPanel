@@ -31,16 +31,16 @@
           <Menu>Modular Grid</Menu>
           <Geometry>
           	<Size>
-            	<Height>380</Height> 
-            	<Width>540</Width>
+            	<Height>412</Height> 
+            	<Width>310</Width>
           	</Size> 
           	<MaxSize>
-          		<Height>380</Height> 
-            	<Width>540</Width>
+            	<Height>412</Height> 
+            	<Width>310</Width>
           	</MaxSize>
       		<MinSize>
-	          	<Height>380</Height> 
-	            <Width>540</Width>
+            	<Height>412</Height> 
+            	<Width>310</Width>
 	    	</MinSize>
 	   	 </Geometry>
           <Icons>
