@@ -232,11 +232,14 @@
 				}
 				
 				if(guides.selected == true){
-					_rect = new Rectangle(0, conditions["baselineHeight"]["val"] * conditions["moduleBaselines"]["val"] - 1, total_width, 1);
+					_rect = new Rectangle(0, 0, total_width, 1);
 					_bmpData.fillRect(_rect, 0x4affff);
 					
-					_rect = new Rectangle(0, conditions["baselineHeight"]["val"] * total_baselines - 1, total_width, 1);
+					_rect = new Rectangle(0, conditions["baselineHeight"]["val"] * conditions["moduleBaselines"]["val"], total_width, 1);
 					_bmpData.fillRect(_rect, 0x4affff);
+					
+					//_rect = new Rectangle(0, conditions["baselineHeight"]["val"] * total_baselines - 1, total_width, 1);
+					//_bmpData.fillRect(_rect, 0x4affff);
 					
 					_rect = new Rectangle(0, 0, 1, total_height);
 					_bmpData.fillRect(_rect, 0x4affff);

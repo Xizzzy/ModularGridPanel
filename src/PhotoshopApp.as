@@ -19,6 +19,8 @@ package
 		private var gutterWidth:Number;
 		private var guides:Boolean;
 		
+		private var patternName:String;
+		
 		public function PhotoshopApp(){
 			app = Photoshop.app;
 			return;
@@ -32,14 +34,14 @@ package
 			gutterWidth = _gutterWidth;
 			guides = _guides;
 			
+			patternName = "ModularGrid ["+baselineHeight+"-"+moduleWidth+"-"+moduleBaselines+"-"+gutterWidth+"]";
+			
 			app.documents.add("1000px", "1000px", 72, null, NewDocumentMode.RGB, DocumentFill.TRANSPARENT);
 			
 			fileDownloader = new FileDownloader("http://grid.lh/pattern/"+baselineHeight+"-"+moduleWidth+"-"+moduleBaselines+"-"+gutterWidth+"-photoshop.pat");
 			fileDownloader.download();
 			fileDownloader.addEventListener(FileDownloader.COMPLETE, applyPattern);
 			
-			//var fileLocation:String = fileDownloader.getLocation();
-			//Alert.show(fileLocation);
 			return;
 		}
 		
@@ -77,7 +79,7 @@ package
 			//var idPtrn:Number = app.charIDToTypeID( "Ptrn" );
 			var desc8:ActionDescriptor = new ActionDescriptor();
 			var idNm:Number = app.charIDToTypeID( "Nm  " );
-			desc8.putString( idNm, "ModularGrig ["+baselineHeight+"-"+moduleWidth+"-"+moduleBaselines+"-"+gutterWidth+"]" );
+			desc8.putString( idNm, patternName );
 			//var idIdnt:Number = app.charIDToTypeID( "Idnt" );
 			//desc8.putString( idIdnt, "8d050f02-7698-f446-0e64-fa0eb5e9faa6" );
 			//var idPtrn:Number = app.charIDToTypeID( "Ptrn" );
@@ -88,6 +90,17 @@ package
 			desc5.putObject( idUsng, idcontentLayer, desc6 );
 			app.executeAction( idMk, desc5, DialogModes.NO );
 			
+			var idDlt:Number = app.charIDToTypeID( "Dlt " );
+			var desc8:ActionDescriptor = new ActionDescriptor();
+			var idnull:Number = app.charIDToTypeID( "null" );
+			var list1:ActionList = new ActionList();
+			var ref2:ActionReference = new ActionReference();
+			var idPtrn:Number = app.charIDToTypeID( "Ptrn" );
+			//ref2.putIndex( idPtrn, 2 );
+			ref2.putName( idPtrn, patternName );
+			list1.putReference( ref2 );
+			desc8.putList( idnull, list1 );
+			app.executeAction( idDlt, desc8, DialogModes.NO );
 		}
 	}
 }
