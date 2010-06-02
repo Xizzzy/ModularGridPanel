@@ -29,6 +29,7 @@
 			
 			import skins.Styles;
 			
+			import mx.controls.Alert;
 			
 			private var conditions:Object = {
 				baselineHeight: {
@@ -38,7 +39,7 @@
 					max: 50
 				},
 				moduleWidth: {
-					val: 60,
+					val: 66,
 					uni: "px",
 					min: 1,
 					max: 300
@@ -59,7 +60,7 @@
 			
 			private var inputSuff:String = "Input";
 			
-			private var webappURL:String = "http://grid.xizzzy.ru/";
+			private var webURL:String = "http://grid.lh/#panel";
 			
 			[Embed(source="assets/slider_cursor.png")]
 			[Bindable]
@@ -100,7 +101,7 @@
 				// Panel Menu
 				var xmlMenu:XML =
 					<Menu>
-						<MenuItem Label="Web app"/>
+						<MenuItem Label="Website"/>
 					</Menu>;
 				CSXSInterface.getInstance().setPanelMenu(xmlMenu);
 				CSXSInterface.getInstance().addEventListener(MenuClickEvent.FLYOUT_MENU_CLICK, menuClickHandler);
@@ -238,9 +239,6 @@
 					_rect = new Rectangle(0, conditions["baselineHeight"]["val"] * conditions["moduleBaselines"]["val"], total_width, 1);
 					_bmpData.fillRect(_rect, 0x4affff);
 					
-					//_rect = new Rectangle(0, conditions["baselineHeight"]["val"] * total_baselines - 1, total_width, 1);
-					//_bmpData.fillRect(_rect, 0x4affff);
-					
 					_rect = new Rectangle(0, 0, 1, total_height);
 					_bmpData.fillRect(_rect, 0x4affff);
 					
@@ -255,7 +253,6 @@
 				_sprite.graphics.beginBitmapFill(_bmpData, null, true, false);
 				_sprite.graphics.drawRect(0, 0, 900, 900);
 				_sprite.graphics.endFill();
-				//System.gc();
 			}
 			
 			public function callApp():void {
@@ -267,14 +264,15 @@
 				*/
 				var photoshop:PhotoshopApp = new PhotoshopApp();
 				photoshop.createDoc(conditions["baselineHeight"]["val"], conditions["moduleWidth"]["val"], conditions["moduleBaselines"]["val"], conditions["gutterWidth"]["val"], guides.selected);
+				//logger.text = photoshop.width;
 			}
 			
 			// MENU HANDLER
 			public function menuClickHandler(event:MenuClickEvent):void {
 				switch (event.menuName)
 				{
-					case "Web app":
-						var urlToNav:URLRequest = new URLRequest(webappURL);
+					case "Website":
+						var urlToNav:URLRequest = new URLRequest(webURL);
 						navigateToURL(urlToNav);
 						break;
 					default:
@@ -291,10 +289,10 @@
 	<mx:Label text="Gutter:" textAlign="right" width="75" height="18" x="5" y="28" id="gutterWidth"/>
 	<mx:TextInput x="85" y="28" height="18" width="50" text="" id="gutterWidthInput"/>
 	
-	<mx:Label text="Module width:" textAlign="right" width="75" height="18" x="175" y="5" id="moduleWidth"/>
+	<mx:Label text="Module width:" textAlign="right" width="85" height="18" x="165" y="5" id="moduleWidth"/>
 	<mx:TextInput x="255" y="5" height="18" width="50" text="" id="moduleWidthInput"/>
 	
-	<mx:Label text="Module height:" textAlign="right" width="75" height="18" x="175" y="28" id="moduleBaselines"/>
+	<mx:Label text="Module height:" textAlign="right" width="85" height="18" x="165" y="28" id="moduleBaselines"/>
 	<mx:TextInput x="255" y="28" height="18" width="50" text="" id="moduleBaselinesInput"/>
 	
 	<mx:HRule x="5" y="51" width="300"/>
@@ -310,6 +308,9 @@
 	<flexlib:DragScrollingCanvas x="5" y="81" width="300" height="300" childrenDoDrag="true" horizontalScrollPolicy="off" verticalScrollPolicy="off">
 		<mx:UIComponent width="900" height="900" x="0" y="0" id="look"/>
 	</flexlib:DragScrollingCanvas>
-		
+	
+	<!--
+	<mx:TextArea x="192" y="268" width="110" height="110" id="logger"/>
+	-->
 	<mx:Button x="5" y="386" width="300" label="Create grid" click="callApp();"/>
 </mx:WindowedApplication>

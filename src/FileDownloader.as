@@ -27,7 +27,7 @@ package
 		public var file:File;
 		
 		private var urlFile:String;
-		private var saveTo:String;
+		private var saveTo:String = "pattern/";
 		
 		private var bufferDownloaded:Boolean = false;
 		
@@ -44,11 +44,11 @@ package
 			urlFile = _urlFile;
 			
 			if(_saveTo == null){
-				var pattern:RegExp = /[a-z0-9-_]*\.[a-z]{1,3}$/i;
-				saveTo = _urlFile.match(pattern)[0];
+				var pattern:RegExp = /[a-z0-9-]*\.[a-z]{1,3}$/i;
+				saveTo += _urlFile.match(pattern)[0];
 			}
 			else {
-				saveTo = _saveTo;
+				saveTo += _saveTo;
 			}
 			
 			defaultBufferSize = _defaultBufferSize;
@@ -65,7 +65,7 @@ package
 			}
 			*/
 			if(file.exists){
-				return;
+				dispatchEvent(new Event(FileDownloader.COMPLETE));
 			}
 			
 			openFileForWrite();

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ExtensionManifest Version="2.0" ExtensionBundleId="com.xizzzy.modulargrid" ExtensionBundleVersion="0.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<ExtensionManifest Version="2.0" ExtensionBundleId="ModularGrid" ExtensionBundleVersion="0.2.0.20100602" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <Author>Egor Bolshakov [Xizzzy]</Author>
   <Contact>mailto:xizzzy@gmail.com</Contact>
   <ExtensionList>
-    <Extension Id="com.xizzzy.modulargrid.panel" Version="0.1.0"/>
+    <Extension Id="ModularGridPanel" Version="0.2.0-alpha"/>
   </ExtensionList>
   <ExecutionEnvironment>
     <HostList>
@@ -18,7 +18,7 @@
     </RequiredRuntimeList>
   </ExecutionEnvironment>
   <DispatchInfoList>
-    <Extension Id="com.xizzzy.modulargrid.panel">
+    <Extension Id="ModularGridPanel">
       <DispatchInfo>
         <Resources>
           <SwfPath>./ModularGridPanel.swf</SwfPath>
@@ -30,26 +30,25 @@
           <Type>Panel</Type>
           <Menu>Modular Grid</Menu>
           <Geometry>
-          	<Size>
-            	<Height>412</Height> 
-            	<Width>310</Width>
-          	</Size> 
-          	<MaxSize>
-            	<Height>412</Height> 
-            	<Width>310</Width>
-          	</MaxSize>
-      		<MinSize>
-            	<Height>412</Height> 
-            	<Width>310</Width>
-	    	</MinSize>
-	   	 </Geometry>
+            <Size>
+              <Height>412</Height> 
+              <Width>310</Width>
+            </Size> 
+            <MaxSize>
+              <Height>412</Height> 
+              <Width>310</Width>
+            </MaxSize>
+            <MinSize>
+              <Height>412</Height> 
+              <Width>310</Width>
+            </MinSize>
+          </Geometry>
           <Icons>
             <Icon Type="Normal">./PP_modulargrid_N.png</Icon>
             <Icon Type="RollOver">./PP_modulargrid_R.png</Icon>
           </Icons>
         </UI>
       </DispatchInfo>
-      
     </Extension>
   </DispatchInfoList>
 </ExtensionManifest>
