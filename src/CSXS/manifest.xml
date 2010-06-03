@@ -3,7 +3,7 @@
   <Author>Egor Bolshakov [Xizzzy]</Author>
   <Contact>mailto:xizzzy@gmail.com</Contact>
   <ExtensionList>
-    <Extension Id="ModularGridPanel" Version="0.2.0-alpha"/>
+    <Extension Id="ModularGridPanel" Version="0.2.0"/>
   </ExtensionList>
   <ExecutionEnvironment>
     <HostList>

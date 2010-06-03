@@ -60,7 +60,7 @@
 			
 			private var inputSuff:String = "Input";
 			
-			private var webURL:String = "http://grid.lh/#panel";
+			private var webURL:String = "http://grid.xizzzy.ru/#panel";
 			
 			[Embed(source="assets/slider_cursor.png")]
 			[Bindable]
