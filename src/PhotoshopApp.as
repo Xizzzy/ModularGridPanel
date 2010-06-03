@@ -50,7 +50,7 @@ package
 			
 			//var width:String = docRef.width;
 			
-			fileDownloader = new FileDownloader("http://grid.xizzzy.lh/pattern/"+baselineHeight+"-"+moduleWidth+"-"+moduleBaselines+"-"+gutterWidth+"-photoshop.pat");
+			fileDownloader = new FileDownloader("http://grid.xizzzy.ru/pattern/"+baselineHeight+"-"+moduleWidth+"-"+moduleBaselines+"-"+gutterWidth+"-photoshop.pat");
 			fileDownloader.download();
 			fileDownloader.addEventListener(FileDownloader.COMPLETE, loadComplete);
 		}
