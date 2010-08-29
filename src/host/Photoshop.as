@@ -1,44 +1,46 @@
-package
+package host
 {
-	import com.adobe.csawlib.photoshop.Photoshop;
-	import com.adobe.photoshop.*;
+	//import com.adobe.csawlib.photoshop.Photoshop;
+	//import com.adobe.photoshop.*;
 	
 	import flash.events.Event;
 
-	public class PhotoshopApp
+	public class Photoshop
 	{
 		
-		private var app:Application;
+		//private var app:Application;
 		private var fileDownloader:FileDownloader;
 		
 		private var baselineHeight:Number;
 		private var moduleWidth:Number;
 		private var moduleBaselines:Number;
 		private var gutterWidth:Number;
+		private var modulesCount:Number;
 		private var guides:Boolean;
 		
 		private var patternName:String;
 		
-		private var docRef:Document;
+		//private var docRef:Document;
 		
 		private var guidesVertical:Array;
 		private var guidesHorizontal:Array;
 		
-		public function PhotoshopApp(){
-			app = Photoshop.app;
+		public function Photoshop(){
+			//app = Photoshop.app;
 			return;
 		}
 		
-		public function createDoc(_baselineHeight:Number, _moduleWidth:Number, _moduleBaselines:Number, _gutterWidth:Number, _guides:Boolean):void
+		public function createDoc(_baselineHeight:Number, _moduleWidth:Number, _moduleBaselines:Number, _gutterWidth:Number, _modulesCount:Number, _guides:Boolean):void
 		{
 			baselineHeight = _baselineHeight;
 			moduleWidth = _moduleWidth;
 			moduleBaselines = _moduleBaselines;
 			gutterWidth = _gutterWidth;
+			modulesCount = _modulesCount;
 			guides = _guides;
 			
 			patternName = "ModularGrid ["+baselineHeight+"-"+moduleWidth+"-"+moduleBaselines+"-"+gutterWidth+"]";
-			
+			/*
 			if (app.documents.length == 0)
 			{
 				docRef = app.documents.add("822px", "990px", 72, null, NewDocumentMode.RGB, DocumentFill.TRANSPARENT);
@@ -47,22 +49,23 @@ package
 			{
 				docRef = app.activeDocument;
 			}
-			
+			*/
 			//var width:String = docRef.width;
 			
 			fileDownloader = new FileDownloader("http://grid.xizzzy.ru/pattern/"+baselineHeight+"-"+moduleWidth+"-"+moduleBaselines+"-"+gutterWidth+"-photoshop.pat");
 			fileDownloader.download();
-			fileDownloader.addEventListener(FileDownloader.COMPLETE, loadComplete);
+			//fileDownloader.addEventListener(FileDownloader.COMPLETE, loadComplete);
 		}
-		
+		/*
 		private function loadComplete(event:Event):void
 		{
 			applyPattern();
 			if(guides) makeGuides();
 		}
-		
+		*/
 		private function applyPattern():void
 		{
+			/*
 			var idsetd:Number = app.charIDToTypeID( "setd" );
 				var desc1:ActionDescriptor = new ActionDescriptor();
 				var idnull:Number = app.charIDToTypeID( "null" );
@@ -105,6 +108,7 @@ package
 				//var idcontentLayer:Number = app.stringIDToTypeID( "contentLayer" );
 				desc5.putObject( idUsng, idcontentLayer, desc6 );
 			app.executeAction( idMk, desc5, DialogModes.NO );
+			*/
 			
 			/*
 			var idDlt:Number = app.charIDToTypeID( "Dlt " );
@@ -123,6 +127,7 @@ package
 		
 		private function makeGuides():void
 		{
+			/*
 			var defRulerUnits:Units = app.preferences.rulerUnits;
 			app.preferences.rulerUnits = Units.PIXELS;
 			var docWidth:Number = parseInt(docRef.width);
@@ -151,6 +156,8 @@ package
 				guide = docRef.guides.add(Direction.HORIZONTAL, i+" px");
 				//guidesHorizontal.push(guide);
 			}
+			*/
 		}
+		
 	}
 }

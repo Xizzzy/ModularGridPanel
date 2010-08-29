@@ -18,7 +18,7 @@ WindowedApplication {
 	backgroundImage: "";
 	backgroundColor: #D6D6D6;
 }
-
+/*
 Slider
 {
 	thumbDisabledSkin: Embed(source="scope_skins.swf", symbol="SliderThumb_disabledSkin");
@@ -92,30 +92,6 @@ ColorPicker
 	upSkin: Embed(source="scope_skins.swf", symbol="ColorPicker_upSkin");
 }
 
-Button
-{
-	disabledSkin: Embed(source="scope_skins.swf", symbol="Button_disabledSkin");
-	downSkin: Embed(source="scope_skins.swf", symbol="Button_downSkin");
-	overSkin: Embed(source="scope_skins.swf", symbol="Button_overSkin");
-	upSkin: Embed(source="scope_skins.swf", symbol="Button_upSkin");
-	leading: 0;
-	textRollOverColor: #000000;
-	textSelectedColor: #000000;
-	fontWeight: normal;
-}
-
-CheckBox
-{
-	disabledIcon: Embed(source="scope_skins.swf", symbol="CheckBox_disabledIcon");
-	downIcon: Embed(source="scope_skins.swf", symbol="CheckBox_downIcon");
-	overIcon: Embed(source="scope_skins.swf", symbol="CheckBox_overIcon");
-	selectedDisabledIcon: Embed(source="scope_skins.swf", symbol="CheckBox_selectedDisabledIcon");
-	selectedDownIcon: Embed(source="scope_skins.swf", symbol="CheckBox_selectedDownIcon");
-	selectedOverIcon: Embed(source="scope_skins.swf", symbol="CheckBox_selectedOverIcon");
-	selectedUpIcon: Embed(source="scope_skins.swf", symbol="CheckBox_selectedUpIcon");
-	upIcon: Embed(source="scope_skins.swf", symbol="CheckBox_upIcon");
-}
-
 RadioButton
 {
 	disabledIcon: Embed(source="scope_skins.swf", symbol="RadioButton_disabledIcon");
@@ -175,6 +151,86 @@ ProgressBar
 	indeterminateSkin: Embed(source="scope_skins.swf", symbol="ProgressIndeterminateSkin");
 	trackSkin: Embed(source="scope_skins.swf", symbol="ProgressBarSkin");
 }
+*/
+Button
+{
+	disabledSkin: Embed(
+		source="assets/button_up.png",
+		scaleGridLeft="5",
+		scaleGridTop="1",
+		scaleGridRight="6",
+		scaleGridBottom="19"
+		);
+	downSkin: Embed(
+		source="assets/button_down.png",
+		scaleGridLeft="5",
+		scaleGridTop="1",
+		scaleGridRight="6",
+		scaleGridBottom="19"
+		);
+	overSkin: Embed(
+		source="assets/button_over.png",
+		scaleGridLeft="5",
+		scaleGridTop="1",
+		scaleGridRight="6",
+		scaleGridBottom="19"
+		);
+	upSkin: Embed(
+		source="assets/button_up.png",
+		scaleGridLeft="5",
+		scaleGridTop="1",
+		scaleGridRight="6",
+		scaleGridBottom="19"
+		);
+	leading: 0;
+	textRollOverColor: #333333;
+	textSelectedColor: #333333;
+	fontWeight: normal;
+}
+
+.createdocument
+{
+	upSkin: ClassReference("skins.TransparentButton");
+	upIcon: Embed(source="assets/icon_createdocument_up.png");
+	overIcon: Embed(source="assets/icon_createdocument_down.png");
+	downIcon: Embed(source="assets/icon_createdocument_down.png");
+	
+	paddingTop: 5;
+	paddingBottom: 3;
+	paddingLeft: 6;
+	paddingRight: 4;
+}
+
+.savepattern
+{
+	upSkin: ClassReference("skins.TransparentButton");
+	upIcon: Embed(source="assets/icon_savepattern_up.png");
+	overIcon: Embed(source="assets/icon_savepattern_down.png");
+	downIcon: Embed(source="assets/icon_savepattern_down.png");
+	
+	paddingTop: 5;
+	paddingBottom: 3;
+	paddingLeft: 4;
+	paddingRight: 4;
+}
+
+CheckBox
+{
+	disabledIcon: Embed(source="assets/checkbox_unchecked_up.png");
+	downIcon: Embed(source="assets/checkbox_unchecked_down.png");
+	overIcon: Embed(source="assets/checkbox_unchecked_over.png");
+	upIcon: Embed(source="assets/checkbox_unchecked_up.png");
+	selectedDisabledIcon: Embed(source="assets/checkbox_checked_up.png");
+	selectedDownIcon: Embed(source="assets/checkbox_checked_down.png");
+	selectedOverIcon: Embed(source="assets/checkbox_checked_over.png");
+	selectedUpIcon: Embed(source="assets/checkbox_checked_up.png");
+}
+
+.guides
+{
+	textRollOverColor: #ffffff;
+	textSelectedColor: #ffffff;
+}
 
 HRule
 {
@@ -199,9 +255,4 @@ DragScrollingCanvas
 {
 	border-style: solid;
 	border-color: #a5acb2;
-}
-
-.slider
-{
-	
 }
