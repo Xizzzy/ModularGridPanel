@@ -1,5 +1,8 @@
 package
 {
+	import com.probertson.utils.GZIPEncoder;
+	import com.probertson.utils.GZIPFile;
+	
 	import flash.events.Event;
 	import flash.events.EventDispatcher;
 	import flash.events.IOErrorEvent;
@@ -8,10 +11,14 @@ package
 	import flash.filesystem.FileMode;
 	import flash.filesystem.FileStream;
 	import flash.net.URLRequest;
+	import flash.net.URLRequestHeader;
+	import flash.net.URLRequestMethod;
 	import flash.net.URLStream;
 	import flash.utils.ByteArray;
+	import flash.utils.CompressionAlgorithm;
 	
 	import mx.controls.Alert;
+
 	//import mx.events.CloseEvent;
 	
 	[Event(name="progress",type="flash.events.ProgressEvent")]
@@ -93,6 +100,15 @@ package
 		{
 			//trace("startDownloadStream");
 			var req:URLRequest = new URLRequest(urlFile);
+			var encoding:URLRequestHeader = new URLRequestHeader("Accept-Encoding", "gzip");
+			var accept:URLRequestHeader = new URLRequestHeader("Accept", "image/x-photoshop-pat");
+			
+			req.requestHeaders.push(encoding, accept);
+			req.method = URLRequestMethod.GET;
+			req.userAgent = "Modular Grid Panel 0.3 pre";
+			req.useCache = false;
+			req.manageCookies = false;
+			req.cacheResponse = false;
 			
 			urlStream = new URLStream();
 			
@@ -137,8 +153,15 @@ package
 			// read bytes from the internet using URLStream
 			urlStream.readBytes(fileDataChunk, 0, urlStream.bytesAvailable);
 			
+			// uncompress data
+			var encoder:GZIPEncoder = new GZIPEncoder();
+			var gzipData:GZIPFile = encoder.parseGZIPData(fileDataChunk);
+			var uncompressedData:ByteArray = gzipData.getCompressedData();
+			uncompressedData.uncompress(CompressionAlgorithm.DEFLATE);
+			
 			// write bytes to the disk using FileStream
-			fileStream.writeBytes(fileDataChunk, 0, fileDataChunk.length);
+			fileStream.writeBytes(uncompressedData, 0, fileDataChunk.length);
+			//fileStream.writeBytes(fileDataChunk, 0, fileDataChunk.length);
 			
 			// buffering
 			if(bufferDownloaded==false){
@@ -154,53 +177,4 @@ package
 			Alert.show("ioError: "+event.text);
 		}
 	}
-	
-	/*
-	public var fs:FileStream
-	public var stream:URLStream
-	
-	private var _output:Boolean = false
-	
-	public function init(){
-		stream = new URLStream()
-		
-		stream.addEventListener(ProgressEvent.PROGRESS, _dlProgressHandler);
-		stream.addEventListener(Event.COMPLETE, _dlCompleteHandler);
-		stream.addEventListener(Event.OPEN, _dlStartHandler)
-		
-		fs = new FileStream();
-		fs.addEventListener(OutputProgressEvent.OUTPUT_PROGRESS, _writeProgressHandler)
-	}
-	public function startDownload(url:String):void{
-		fs.openAsync(lfile, FileMode.APPEND)
-		_output = false
-		stream.load(new URLRequest(url))
-	}
-	public function downloadComplete():void{
-		var fileData:ByteArray = new ByteArray();
-		stream.readBytes(fileData,0,stream.bytesAvailable);
-		fs.writeBytes(fileData,0,fileData.length);
-		fs.close();
-	}
-	public function writeToDisk():void{
-		_output = false
-		var fileData:ByteArray = new ByteArray();
-		stream.readBytes(fileData,0,stream.bytesAvailable);
-		fs.writeBytes(fileData,0,fileData.length);
-	}
-	private function _dlProgressHandler(evt:ProgressEvent):void{
-		if(_output){
-			writeToDisk()
-		}
-	}
-	private function _dlCompleteHandler(evt:Event):void{
-		downloadComplete()
-	}
-	private function _dlStartHandler(evt:Event):void{
-		_output = true
-	}
-	private function _writeProgressHandler(evt:OutputProgressEvent):void{
-		_output = true
-	}
-	*/
 }
