@@ -1,23 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <mx:WindowedApplication xmlns:mx="http://www.adobe.com/2006/mxml" 
-						xmlns:flexlib="http://code.google.com/p/flexlib/" 
+						xmlns:flexlib="flexlib.containers.*" 
 						layout="absolute" 
 						showStatusBar="false" 
-						creationComplete="initApp();" 
+						creationComplete="init();" 
+						closing="unload();" 
 						minWidth="310" 
-						minHeight="412" 
+						minHeight="402" 
 						maxWidth="310" 
-						maxHeight="412" 
+						maxHeight="402" 
 						width="310" 
-						height="412">
+						height="402" 
+						frameRate="60">
 	
-	<mx:Style source="scope_skins.css"/>
+	<mx:Style source="skin.css"/>
 	
 	<mx:Script>
 		<![CDATA[
 			import com.adobe.csxs.core.CSXSInterface;
-			import com.adobe.csxs.events.*;
-			import com.adobe.csxs.types.*;
+			import com.adobe.csxs.events.MenuClickEvent;
+			//import com.adobe.csxs.types.;
 			
 			import flash.display.Bitmap;
 			import flash.display.BitmapData;
@@ -25,11 +27,14 @@
 			import flash.display.Sprite;
 			import flash.geom.Rectangle;
 			
-			import mx.managers.CursorManager;
-			
-			import skins.Styles;
+			import host.Photoshop;
 			
 			import mx.controls.Alert;
+			import mx.managers.CursorManager;
+			
+			import skins.UIFont;
+			
+			private var localStorage:SharedObject = SharedObject.getLocal("conditions");
 			
 			private var conditions:Object = {
 				baselineHeight: {
@@ -37,6 +42,12 @@
 					uni: "px",
 					min: 1,
 					max: 50
+				},
+				gutterWidth: {
+					val: 18,
+					uni: "px",
+					min: 0,
+					max: 80
 				},
 				moduleWidth: {
 					val: 66,
@@ -50,12 +61,28 @@
 					min: 0,
 					max: 10
 				},
-				gutterWidth: {
-					val: 18,
+				modulesCount: {
+					val: 12,
+					uni: "md",
+					min: 4,
+					max: 60
+				},
+				documentWidth: {
+					val: 990,
 					uni: "px",
 					min: 0,
-					max: 80
+					max: 9880,
+					sum: true
 				}
+			};
+			
+			private var toolTipText:Object = {
+				baselineHeight: "Baseline height (pixels)",
+				gutterWidth: "Gutter width (pixels)",
+				moduleWidth: "Module width (pixels)",
+				moduleBaselines: "Module height (baselines)",
+				modulesCount: "Total document width (modules)",
+				documentWidth: "Total document width (pixels)"
 			};
 			
 			private var inputSuff:String = "Input";
@@ -78,12 +105,24 @@
 			
 			private var _sprite:Sprite = new Sprite();
 			
-			private function initApp():void {
-				StyleManager.getStyleDeclaration("global").setStyle("fontFamily", Styles.getFont());
+			/*
+			* Start application
+			*/
+			private function init():void {
+				StyleManager.getStyleDeclaration("global").setStyle("fontFamily", UIFont.getFont());
+				
+				if(localStorage.data.conditions != null){
+					conditions = localStorage.data.conditions;
+				}
 				
 				for(var i:String in conditions){
 					var id:String =  i + inputSuff;
 					this[id].text = conditions[i]["val"] + " " + conditions[i]["uni"];
+					this[id].toolTip = this[i].toolTip = toolTipText[i];
+					
+					if(conditions[i]["sum"])
+						continue;
+					
 					this[id].addEventListener(Event.CHANGE, sliderChange);
 					this[id].addEventListener(FocusEvent.FOCUS_IN, sliderFocus);
 					this[id].addEventListener(FocusEvent.FOCUS_OUT, function (event:FocusEvent):void{removeEventListener(MouseEvent.MOUSE_WHEEL, sliderWheel)});
@@ -105,6 +144,15 @@
 					</Menu>;
 				CSXSInterface.getInstance().setPanelMenu(xmlMenu);
 				CSXSInterface.getInstance().addEventListener(MenuClickEvent.FLYOUT_MENU_CLICK, menuClickHandler);
+				
+			}
+			
+			/*
+			 * Unload application
+			 */
+			private function unload():void {
+				localStorage.data.conditions = conditions;
+				localStorage.flush();
 			}
 			
 			public function sliderChange(event:Event):void {
@@ -190,6 +238,7 @@
 				}
 			}
 			
+			// Проверка и сохранение значения в массиве и в поле
 			private function setVal(id:String, val:Number):void {
 				if(val > conditions[id]["max"])
 				{
@@ -213,11 +262,16 @@
 				}
 			}
 			
+			// Отрисовка сетки в окне
 			public function drawGrid():void {
 				var total_width:Number = conditions["moduleWidth"]["val"] + conditions["gutterWidth"]["val"];
 				var total_baselines:Number = conditions["moduleBaselines"]["val"] + 1;
 				var total_height:Number = conditions["baselineHeight"]["val"] * total_baselines;
 				var module_height:Number = conditions["baselineHeight"]["val"] * conditions["moduleBaselines"]["val"];
+				
+				var document_width:Number = conditions["modulesCount"]["val"] * total_width - conditions["gutterWidth"]["val"];
+				conditions["documentWidth"]["val"] = look.width = document_width; // сомнительно здесь вставлять
+				documentWidthInput.text = document_width + " " + conditions["documentWidth"]["uni"];
 				
 				var _bmpData:BitmapData = new BitmapData(total_width, total_height, false, 0xfff2f2);
 				
@@ -251,7 +305,7 @@
 				
 				_sprite.graphics.clear();
 				_sprite.graphics.beginBitmapFill(_bmpData, null, true, false);
-				_sprite.graphics.drawRect(0, 0, 900, 900);
+				_sprite.graphics.drawRect(0, 0, document_width, 1000);
 				_sprite.graphics.endFill();
 			}
 			
@@ -262,8 +316,8 @@
 				private var hostName:String = HostObject.mainExtension;
 				hostName.indexOf('photoshop') > -1
 				*/
-				var photoshop:PhotoshopApp = new PhotoshopApp();
-				photoshop.createDoc(conditions["baselineHeight"]["val"], conditions["moduleWidth"]["val"], conditions["moduleBaselines"]["val"], conditions["gutterWidth"]["val"], guides.selected);
+				var app:Photoshop = new Photoshop();
+				app.createDoc(conditions["baselineHeight"]["val"], conditions["moduleWidth"]["val"], conditions["moduleBaselines"]["val"], conditions["gutterWidth"]["val"], conditions["modulesCount"]["val"], guides.selected);
 				//logger.text = photoshop.width;
 			}
 			
@@ -283,34 +337,36 @@
 		]]>
 	</mx:Script>
 	
-	<mx:Label text="Baseline:" textAlign="right" width="75" height="18" x="5" y="5" id="baselineHeight"/>
-	<mx:TextInput x="85" y="5" height="18" width="50" text="" id="baselineHeightInput"/>
+	<!-- left column -->
+	<mx:Label text="Baseline:" textAlign="right" width="75" height="18" x="5" y="5" id="baselineHeight" toolTip=""/>
+	<mx:TextInput x="85" y="5" height="18" width="50" text="" id="baselineHeightInput" tabIndex="1" toolTip=""/>
 	
-	<mx:Label text="Gutter:" textAlign="right" width="75" height="18" x="5" y="28" id="gutterWidth"/>
-	<mx:TextInput x="85" y="28" height="18" width="50" text="" id="gutterWidthInput"/>
+	<mx:Label text="Module width:" textAlign="right" width="75" height="18" x="5" y="28" id="moduleWidth" toolTip=""/>
+	<mx:TextInput x="85" y="28" height="18" width="50" text="" id="moduleWidthInput" tabIndex="3" toolTip=""/>
 	
-	<mx:Label text="Module width:" textAlign="right" width="85" height="18" x="165" y="5" id="moduleWidth"/>
-	<mx:TextInput x="255" y="5" height="18" width="50" text="" id="moduleWidthInput"/>
+	<mx:Label text="Modules count:" textAlign="right" width="75" height="18" x="5" y="51" id="modulesCount" toolTip=""/>
+	<mx:TextInput x="85" y="51" height="18" width="50" text="" id="modulesCountInput" tabIndex="5" toolTip=""/>
 	
-	<mx:Label text="Module height:" textAlign="right" width="85" height="18" x="165" y="28" id="moduleBaselines"/>
-	<mx:TextInput x="255" y="28" height="18" width="50" text="" id="moduleBaselinesInput"/>
+	<!-- right column -->
+	<mx:Label text="Gutter:" textAlign="right" width="85" height="18" x="165" y="5" id="gutterWidth" toolTip=""/>
+	<mx:TextInput x="255" y="5" height="18" width="50" text="" id="gutterWidthInput" tabIndex="2" toolTip=""/>
 	
-	<mx:HRule x="5" y="51" width="300"/>
+	<mx:Label text="Module height:" textAlign="right" width="85" height="18" x="165" y="28" id="moduleBaselines" toolTip=""/>
+	<mx:TextInput x="255" y="28" height="18" width="50" text="" id="moduleBaselinesInput" tabIndex="4" toolTip=""/>
 	
-	<mx:CheckBox x="5" y="58" label="Create guides" selected="false" id="guides" click="drawGrid();" width="150" height="18"/>
+	<mx:Label text="Document width:" textAlign="right" width="85" height="18" x="165" y="51" id="documentWidth" toolTip=""/>
+	<mx:TextInput x="255" y="51" height="18" width="50" text="" id="documentWidthInput" enabled="false" toolTip=""/>
 	
-	<!--
-	<mx:Canvas width="300" height="300" x="5" y="81" horizontalScrollPolicy="off" verticalScrollPolicy="off">
-		<mx:UIComponent width="900" height="900" x="0" y="0" id="look"/>
-	</mx:Canvas>
-	-->
-	
-	<flexlib:DragScrollingCanvas x="5" y="81" width="300" height="300" childrenDoDrag="true" horizontalScrollPolicy="off" verticalScrollPolicy="off">
-		<mx:UIComponent width="900" height="900" x="0" y="0" id="look"/>
+	<flexlib:DragScrollingCanvas x="5" y="74" width="300" height="300" childrenDoDrag="true" horizontalScrollPolicy="off" verticalScrollPolicy="off" backgroundColor="#FFFFFF">
+		<mx:UIComponent width="900" height="1000" x="0" y="0" id="look"/>
 	</flexlib:DragScrollingCanvas>
 	
-	<!--
-	<mx:TextArea x="192" y="268" width="110" height="110" id="logger"/>
-	-->
-	<mx:Button x="5" y="386" width="300" label="Create grid" click="callApp();"/>
+	<mx:Canvas width="298" height="23" x="6" y="75" backgroundColor="#000000" backgroundAlpha="0.5">
+		<mx:CheckBox x="4" y="2" label="Guides" selected="false" id="guides" click="drawGrid();" width="100" height="18" tabIndex="6" color="#FFFFFF" styleName="guides" toolTip="Create guides over document"/>
+	</mx:Canvas>
+	
+	<mx:Button x="4" y="378" width="243" label="Create grid" click="callApp();" tabIndex="7"/>
+	<mx:Button x="250" y="378" width="26" click="void;" styleName="createdocument" toolTip="Create new document with grid"/>
+	<mx:Button x="280" y="378" width="26" click="void;" styleName="savepattern" toolTip="Save pattern without other action"/>
+	
 </mx:WindowedApplication>
