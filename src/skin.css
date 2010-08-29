@@ -201,7 +201,7 @@ Button
 	paddingRight: 4;
 }
 
-.savepattern
+.addpattern
 {
 	upSkin: ClassReference("skins.TransparentButton");
 	upIcon: Embed(source="assets/icon_savepattern_up.png");

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <mx:WindowedApplication xmlns:mx="http://www.adobe.com/2006/mxml" 
-						xmlns:flexlib="flexlib.containers.*" 
+						xmlns:fl="flexlib.containers.*" 
 						layout="absolute" 
 						showStatusBar="false" 
 						creationComplete="init();" 
@@ -19,7 +19,7 @@
 		<![CDATA[
 			import com.adobe.csxs.core.CSXSInterface;
 			import com.adobe.csxs.events.MenuClickEvent;
-			//import com.adobe.csxs.types.;
+			import com.adobe.csxs.types.HostEnvironment;
 			
 			import flash.display.Bitmap;
 			import flash.display.BitmapData;
@@ -76,15 +76,6 @@
 				}
 			};
 			
-			private var toolTipText:Object = {
-				baselineHeight: "Baseline height (pixels)",
-				gutterWidth: "Gutter width (pixels)",
-				moduleWidth: "Module width (pixels)",
-				moduleBaselines: "Module height (baselines)",
-				modulesCount: "Total document width (modules)",
-				documentWidth: "Total document width (pixels)"
-			};
-			
 			private var inputSuff:String = "Input";
 			
 			private var webURL:String = "http://grid.xizzzy.ru/#panel";
@@ -109,6 +100,9 @@
 			* Start application
 			*/
 			private function init():void {
+				//CSXSInterface.getInstance().initResourceBundle();
+				//HostEnvironment.appUILocale;
+				
 				StyleManager.getStyleDeclaration("global").setStyle("fontFamily", UIFont.getFont());
 				
 				if(localStorage.data.conditions != null){
@@ -118,7 +112,7 @@
 				for(var i:String in conditions){
 					var id:String =  i + inputSuff;
 					this[id].text = conditions[i]["val"] + " " + conditions[i]["uni"];
-					this[id].toolTip = this[i].toolTip = toolTipText[i];
+					//this[id].toolTip = this[i].toolTip = toolTipText[i];
 					
 					if(conditions[i]["sum"])
 						continue;
@@ -338,35 +332,35 @@
 	</mx:Script>
 	
 	<!-- left column -->
-	<mx:Label text="Baseline:" textAlign="right" width="75" height="18" x="5" y="5" id="baselineHeight" toolTip=""/>
-	<mx:TextInput x="85" y="5" height="18" width="50" text="" id="baselineHeightInput" tabIndex="1" toolTip=""/>
+	<mx:Label text="@Resource(key='baseline', bundle='ModularGridPanel')" textAlign="right" width="75" height="18" x="5" y="5" id="baselineHeight" toolTip="@Resource(key='baseline_tooltip', bundle='ModularGridPanel')"/>
+	<mx:TextInput x="85" y="5" height="18" width="50" text="" id="baselineHeightInput" tabIndex="1" toolTip="@Resource(key='baseline_tooltip', bundle='ModularGridPanel')"/>
 	
-	<mx:Label text="Module width:" textAlign="right" width="75" height="18" x="5" y="28" id="moduleWidth" toolTip=""/>
-	<mx:TextInput x="85" y="28" height="18" width="50" text="" id="moduleWidthInput" tabIndex="3" toolTip=""/>
+	<mx:Label text="@Resource(key='module_width', bundle='ModularGridPanel')" textAlign="right" width="75" height="18" x="5" y="28" id="moduleWidth" toolTip="@Resource(key='module_width_tooltip', bundle='ModularGridPanel')"/>
+	<mx:TextInput x="85" y="28" height="18" width="50" text="" id="moduleWidthInput" tabIndex="3" toolTip="@Resource(key='module_width_tooltip', bundle='ModularGridPanel')"/>
 	
-	<mx:Label text="Modules count:" textAlign="right" width="75" height="18" x="5" y="51" id="modulesCount" toolTip=""/>
-	<mx:TextInput x="85" y="51" height="18" width="50" text="" id="modulesCountInput" tabIndex="5" toolTip=""/>
+	<mx:Label text="@Resource(key='modules_count', bundle='ModularGridPanel')" textAlign="right" width="75" height="18" x="5" y="51" id="modulesCount" toolTip="@Resource(key='modules_count_tooltip', bundle='ModularGridPanel')"/>
+	<mx:TextInput x="85" y="51" height="18" width="50" text="" id="modulesCountInput" tabIndex="5" toolTip="@Resource(key='modules_count_tooltip', bundle='ModularGridPanel')"/>
 	
 	<!-- right column -->
-	<mx:Label text="Gutter:" textAlign="right" width="85" height="18" x="165" y="5" id="gutterWidth" toolTip=""/>
-	<mx:TextInput x="255" y="5" height="18" width="50" text="" id="gutterWidthInput" tabIndex="2" toolTip=""/>
+	<mx:Label text="@Resource(key='gutter', bundle='ModularGridPanel')" textAlign="right" width="85" height="18" x="165" y="5" id="gutterWidth" toolTip="@Resource(key='gutter_tooltip', bundle='ModularGridPanel')"/>
+	<mx:TextInput x="255" y="5" height="18" width="50" text="" id="gutterWidthInput" tabIndex="2" toolTip="@Resource(key='gutter_tooltip', bundle='ModularGridPanel')"/>
 	
-	<mx:Label text="Module height:" textAlign="right" width="85" height="18" x="165" y="28" id="moduleBaselines" toolTip=""/>
-	<mx:TextInput x="255" y="28" height="18" width="50" text="" id="moduleBaselinesInput" tabIndex="4" toolTip=""/>
+	<mx:Label text="@Resource(key='module_height', bundle='ModularGridPanel')" textAlign="right" width="85" height="18" x="165" y="28" id="moduleBaselines" toolTip="@Resource(key='module_height_tooltip', bundle='ModularGridPanel')"/>
+	<mx:TextInput x="255" y="28" height="18" width="50" text="" id="moduleBaselinesInput" tabIndex="4" toolTip="@Resource(key='module_height_tooltip', bundle='ModularGridPanel')"/>
 	
-	<mx:Label text="Document width:" textAlign="right" width="85" height="18" x="165" y="51" id="documentWidth" toolTip=""/>
-	<mx:TextInput x="255" y="51" height="18" width="50" text="" id="documentWidthInput" enabled="false" toolTip=""/>
+	<mx:Label text="@Resource(key='total_width', bundle='ModularGridPanel')" textAlign="right" width="85" height="18" x="165" y="51" id="documentWidth" toolTip="@Resource(key='total_width_tooltip', bundle='ModularGridPanel')"/>
+	<mx:TextInput x="255" y="51" height="18" width="50" text="" id="documentWidthInput" enabled="false" toolTip="@Resource(key='total_width_tooltip', bundle='ModularGridPanel')"/>
 	
-	<flexlib:DragScrollingCanvas x="5" y="74" width="300" height="300" childrenDoDrag="true" horizontalScrollPolicy="off" verticalScrollPolicy="off" backgroundColor="#FFFFFF">
+	<fl:DragScrollingCanvas x="5" y="74" width="300" height="300" childrenDoDrag="true" horizontalScrollPolicy="off" verticalScrollPolicy="off" backgroundColor="#FFFFFF">
 		<mx:UIComponent width="900" height="1000" x="0" y="0" id="look"/>
-	</flexlib:DragScrollingCanvas>
+	</fl:DragScrollingCanvas>
 	
 	<mx:Canvas width="298" height="23" x="6" y="75" backgroundColor="#000000" backgroundAlpha="0.5">
-		<mx:CheckBox x="4" y="2" label="Guides" selected="false" id="guides" click="drawGrid();" width="100" height="18" tabIndex="6" color="#FFFFFF" styleName="guides" toolTip="Create guides over document"/>
+		<mx:CheckBox x="4" y="2" label="@Resource(key='grid', bundle='ModularGridPanel')" selected="false" id="guides" click="drawGrid();" width="100" height="18" tabIndex="6" color="#FFFFFF" styleName="guides" toolTip="@Resource(key='grid_tooltip', bundle='ModularGridPanel')"/>
 	</mx:Canvas>
 	
-	<mx:Button x="4" y="378" width="243" label="Create grid" click="callApp();" tabIndex="7"/>
-	<mx:Button x="250" y="378" width="26" click="void;" styleName="createdocument" toolTip="Create new document with grid"/>
-	<mx:Button x="280" y="378" width="26" click="void;" styleName="savepattern" toolTip="Save pattern without other action"/>
+	<mx:Button x="4" y="378" width="243" label="@Resource(key='create_grid', bundle='ModularGridPanel')" click="callApp();" tabIndex="7"/>
+	<mx:Button x="250" y="378" width="26" click="void;" styleName="createdocument" toolTip="@Resource(key='create_document_tooltip', bundle='ModularGridPanel')"/>
+	<mx:Button x="280" y="378" width="26" click="void;" styleName="addpattern" toolTip="@Resource(key='add_pattern_tooltip', bundle='ModularGridPanel')"/>
 	
 </mx:WindowedApplication>

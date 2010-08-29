@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ExtensionManifest Version="2.0" ExtensionBundleId="ModularGrid" ExtensionBundleVersion="0.2.0.20100602" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<ExtensionManifest Version="2.0" ExtensionBundleId="ModularGrid" ExtensionBundleVersion="0.3.0.20100901" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <Author>Egor Bolshakov [Xizzzy]</Author>
   <Contact>mailto:xizzzy@gmail.com</Contact>
   <ExtensionList>
-    <Extension Id="ModularGridPanel" Version="0.2.0"/>
+    <Extension Id="ModularGridPanel" Version="0.3.0"/>
   </ExtensionList>
   <ExecutionEnvironment>
     <HostList>
@@ -11,7 +11,8 @@
       <Host Name="PHXS" Version="12.0"/>
     </HostList>
     <LocaleList>
-      <Locale Code="All" />
+      <Locale Code="en_US" />
+      <Locale Code="ru_RU" />
     </LocaleList>
     <RequiredRuntimeList>
       <RequiredRuntime Name="CSXS" Version="2.0"/>
@@ -31,15 +32,15 @@
           <Menu>Modular Grid</Menu>
           <Geometry>
             <Size>
-              <Height>412</Height> 
+              <Height>402</Height> 
               <Width>310</Width>
             </Size> 
             <MaxSize>
-              <Height>412</Height> 
+              <Height>402</Height> 
               <Width>310</Width>
             </MaxSize>
             <MinSize>
-              <Height>412</Height> 
+              <Height>402</Height> 
               <Width>310</Width>
             </MinSize>
           </Geometry>
