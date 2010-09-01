@@ -29,6 +29,7 @@ package containers
 	
 	import mx.containers.Canvas;
 	import mx.managers.CursorManager;
+	import mx.managers.CursorManagerPriority;
 	
 	/**
 	 * <code>DragScrollingCanvas</code> is a Canvas component that allows the user to drag
@@ -39,15 +40,19 @@ package containers
 	public class DragScrollingCanvas extends Canvas
 	{
 		
-		[Embed(source="assets/images/drag_a_cursor.png")]
+		[Embed(source="assets/cursors/drag_over.png")]
 		[Bindable]
-		private var dragACursor:Class;
+		private var dragOverCursor:Class;
 		
-		[Embed(source="assets/images/drag_b_cursor.png")]
+		private var dragOverCursorId:int;
+		
+		[Embed(source="assets/cursors/drag_down.png")]
 		[Bindable]
-		private var dragBCursor:Class;
+		private var dragDownCursor:Class;
 		
-		private var dragACursorId:int;
+		private var dragDownCursorId:int;
+		
+		private var dragDownCursorKeep:Boolean = false;
 		
 		/**
 	     *  @private
@@ -113,8 +118,8 @@ package containers
 			super.createChildren();
 			
 			this.addEventListener(MouseEvent.MOUSE_DOWN, startDragging);
-			this.addEventListener(MouseEvent.MOUSE_OVER, dragACursorSet);
-			this.addEventListener(MouseEvent.MOUSE_OUT, dragACursorRemove);
+			this.addEventListener(MouseEvent.MOUSE_OVER, mouseOverHandler);
+			this.addEventListener(MouseEvent.MOUSE_OUT, mouseOutHandler);
 		}
 		
 		/**
@@ -213,6 +218,9 @@ package containers
 		        systemManager.stage.addEventListener(
 		            Event.MOUSE_LEAVE, stage_mouseLeaveHandler);
 	        }
+			
+			dragDownCursorId = CursorManager.setCursor(dragDownCursor, CursorManagerPriority.HIGH, -5, -2);
+			dragDownCursorKeep = true;
 	    }
 	    
 	    
@@ -244,6 +252,9 @@ package containers
 	    {
 	        if (!isNaN(regX))
 	            stopDragging();
+			
+			CursorManager.removeCursor(dragDownCursorId);
+			dragDownCursorKeep = false;
 	    }
 	
 	    /**
@@ -277,14 +288,17 @@ package containers
 	        regY = NaN;
 	    }
 		
-		protected function dragACursorSet(event:MouseEvent):void {
-			//sliderCursorRemove(event);
-			dragACursorId = CursorManager.setCursor(dragACursor, 1, -7, -2);
+		protected function mouseOverHandler(event:MouseEvent):void {
+			dragOverCursorId = CursorManager.setCursor(dragOverCursor, CursorManagerPriority.MEDIUM, -7, -7);
 		}
 		
-		protected function dragACursorRemove(event:MouseEvent):void {
-			CursorManager.removeCursor(dragACursorId);
-			//removeEventListener(MouseEvent.MOUSE_OVER, sliderCursorSet);
+		protected function mouseOutHandler(event:MouseEvent):void {
+			if(!dragDownCursorKeep){
+				CursorManager.removeCursor(dragDownCursorId);
+			}
+			CursorManager.removeCursor(dragOverCursorId);
+			
+			//this.removeEventListener(MouseEvent.MOUSE_OVER, mouseOverHandler);
 		}
 	}
 }

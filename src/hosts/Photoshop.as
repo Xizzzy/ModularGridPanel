@@ -1,9 +1,10 @@
-package host
+package hosts
 {
 	//import com.adobe.csawlib.photoshop.Photoshop;
 	//import com.adobe.photoshop.*;
 	
 	import flash.events.Event;
+	import utils.FileDownloader;
 
 	public class Photoshop
 	{

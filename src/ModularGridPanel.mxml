@@ -4,15 +4,15 @@
 						xmlns:control="controls.*" 
 						layout="absolute" 
 						showStatusBar="false" 
-						creationComplete="init();" 
-						closing="unload();" 
+						creationComplete="loadPanel();" 
+						closing="unloadPanel();" 
 						minWidth="310" 
 						minHeight="402" 
 						maxWidth="310" 
 						maxHeight="402" 
 						width="310" 
 						height="402" 
-						frameRate="60">
+						frameRate="61">
 	
 	<mx:Style source="assets/css/CreativeSuitePanel.css"/>
 	
@@ -31,9 +31,8 @@
 			import flash.display.Sprite;
 			import flash.geom.Rectangle;
 			
-			import host.Photoshop;
+			import hosts.Photoshop;
 			
-			import mx.managers.CursorManager;
 			import mx.resources.ResourceBundle;
 			
 			[ResourceBundle("ModularGridPanel")]
@@ -51,15 +50,11 @@
 				documentWidth: 990
 			};
 			
-			[Embed(source="assets/images/slider_cursor.png")]
-			[Bindable]
-			public var sliderCursor:Class;
-			
 			/**
 			 * @private
 			 * Start application
 			 */
-			private function init():void {
+			private function loadPanel():void {
 				//CSXSInterface.getInstance().initResourceBundle();
 				//HostEnvironment.appUILocale;
 				resourceManager.localeChain = ["en_US"];
@@ -94,7 +89,7 @@
 			 * @private
 			 * Unload application
 			 */
-			private function unload():void {
+			private function unloadPanel():void {
 				localStorage.data.conditions = conditions;
 				localStorage.flush();
 			}
@@ -128,7 +123,7 @@
 					rect = new Rectangle(0, 0, totalWidth, 1);
 					bmpData.fillRect(rect, 0x4affff);
 					
-					rect = new Rectangle(0, conditions["baseline"] * conditions["moduleBaselines"], totalWidth, 1);
+					rect = new Rectangle(0, conditions["baseline"] * conditions["moduleHeight"], totalWidth, 1);
 					bmpData.fillRect(rect, 0x4affff);
 					
 					rect = new Rectangle(0, 0, 1, totalHeight);
@@ -146,9 +141,9 @@
 			
 			/**
 			 * @private
-			 * Call the host object
+			 * Create grid on host application
 			 */
-			private function callHost():void {
+			private function createGrid():void {
 				//check host here if need
 				/*
 				[Bindable]
@@ -158,6 +153,22 @@
 				var app:Photoshop = new Photoshop();
 				app.createDoc(conditions["baselineHeight"]["val"], conditions["moduleWidth"]["val"], conditions["moduleBaselines"]["val"], conditions["gutterWidth"]["val"], conditions["modulesCount"]["val"], guides.selected);
 				//logger.text = photoshop.width;
+			}
+			
+			/**
+			 * @private
+			 * Create new document in host application
+			 */
+			private function createDocument():void {
+				
+			}
+			
+			/**
+			 * @private
+			 * Put pattern to presets
+			 */
+			private function addPattern():void {
+				
 			}
 			
 			/**
@@ -209,13 +220,12 @@
 		<mx:CheckBox x="4" y="2" label="{resourceManager.getString('ModularGridPanel','guides')}" selected="false" id="guides" click="drawGrid();" width="100" height="18" tabIndex="6" color="#FFFFFF" styleName="guides" toolTip="{resourceManager.getString('ModularGridPanel','guides_tooltip')}"/>
 	</mx:Canvas>
 	
-	<mx:Button x="4" y="378" width="243" label="{resourceManager.getString('ModularGridPanel','create_grid')}" click="callHost();" tabIndex="7"/>
-	<mx:Button x="250" y="378" width="26" click="void;" styleName="createdocument" toolTip="{resourceManager.getString('ModularGridPanel','create_document_tooltip')}"/>
-	<mx:Button x="280" y="378" width="26" click="void;" styleName="addpattern" toolTip="{resourceManager.getString('ModularGridPanel','add_pattern_tooltip')}"/>
+	<mx:Button x="4" y="378" width="243" label="{resourceManager.getString('ModularGridPanel','create_grid')}" click="createGrid();" tabIndex="7"/>
+	<mx:Button x="250" y="378" width="26" click="createDocument();" styleName="createdocument" toolTip="{resourceManager.getString('ModularGridPanel','create_document_tooltip')}"/>
+	<mx:Button x="280" y="378" width="26" click="addPattern();" styleName="addpattern" toolTip="{resourceManager.getString('ModularGridPanel','add_pattern_tooltip')}"/>
 	
 	<!--
 	<mx:TextArea width="300" height="200" x="5" y="174" id="log"></mx:TextArea>
-	<mx:NumericStepper x="20" y="215" />
 	-->
 	
 </mx:WindowedApplication>

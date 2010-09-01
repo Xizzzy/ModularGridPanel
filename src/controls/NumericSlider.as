@@ -26,8 +26,11 @@ package controls
 	import mx.core.UITextField;
 	import mx.core.mx_internal;
 	import mx.events.FlexEvent;
+	import mx.managers.CursorManager;
+	import mx.managers.CursorManagerPriority;
 	import mx.managers.IFocusManager;
 	import mx.managers.IFocusManagerComponent;
+	import mx.managers.SystemManager;
 	import mx.styles.StyleProxy;
 	
 	use namespace mx_internal;
@@ -63,6 +66,7 @@ package controls
 	[Style(name="focusAlpha", type="Number", inherit="no")]
 	[Style(name="labelAlign", type="String", inherit="no")]
 	*/
+	
 	//--------------------------------------
 	//  Other metadata
 	//--------------------------------------
@@ -180,6 +184,17 @@ package controls
 			super();
 			tabChildren = false;
 		}
+		
+		
+		[Embed(source="assets/cursors/slider_over.png")]
+		[Bindable]
+		private var sliderCursor:Class;
+		
+		private var sliderCursorId:int;
+		
+		private var sliderCursorKeep:Boolean = false;
+		
+		private var sliderCursorOut:Boolean = true;
 		
 		//--------------------------------------------------------------------------
 		//
@@ -897,10 +912,11 @@ package controls
 				inputField.addEventListener(FocusEvent.FOCUS_IN, inputField_focusInHandler);
 				inputField.addEventListener(FocusEvent.FOCUS_OUT, inputField_focusOutHandler);
 				inputField.addEventListener(KeyboardEvent.KEY_DOWN, inputField_keyDownHandler);
-				/*
-				this[id].addEventListener(MouseEvent.MOUSE_OVER, function (event:MouseEvent):void{if(sliderCursorOutside) event.currentTarget.mouseChildren = false;});
-				this[id].addEventListener(MouseEvent.MOUSE_OUT, function (event:MouseEvent):void{event.currentTarget.mouseChildren = true;});
-				*/
+				
+				inputField.addEventListener(MouseEvent.MOUSE_OVER, inputField_mouseOverHandler);
+				inputField.addEventListener(MouseEvent.MOUSE_OUT, inputField_mouseOutHandler);
+				inputField.addEventListener(MouseEvent.MOUSE_UP, inputField_mouseOutHandler);
+				
 				addChild(inputField);
 			}
 			
@@ -913,13 +929,12 @@ package controls
 				
 				labelField.focusEnabled = false;
 				
-				if(super.enabled)
-					labelField.addEventListener(MouseEvent.MOUSE_DOWN, labelField_downHandler);
-				/*
-				this[i].addEventListener(MouseEvent.MOUSE_DOWN, sliderInit);
-				this[i].addEventListener(MouseEvent.MOUSE_OVER, sliderCursorSet);
-				this[i].addEventListener(MouseEvent.MOUSE_OUT, sliderCursorRemove);
-				*/
+				if(super.enabled){
+					labelField.addEventListener(MouseEvent.MOUSE_DOWN, labelField_mouseDownHandler);
+					labelField.addEventListener(MouseEvent.MOUSE_OVER, labelField_mouseOverHandler);
+					labelField.addEventListener(MouseEvent.MOUSE_OUT, labelField_mouseOutHandler);
+				}
+				
 				addChild(labelField);
 			}
 		}
@@ -949,10 +964,15 @@ package controls
 				enabledChanged = false;
 				
 				//labelField.enabled = enabled;
-				if(super.enabled)
-					labelField.addEventListener(MouseEvent.MOUSE_DOWN, labelField_downHandler);
-				else
-					labelField.removeEventListener(MouseEvent.MOUSE_DOWN, labelField_downHandler);
+				if(super.enabled){
+					labelField.addEventListener(MouseEvent.MOUSE_DOWN, labelField_mouseDownHandler);
+					labelField.addEventListener(MouseEvent.MOUSE_OVER, labelField_mouseOverHandler);
+					labelField.addEventListener(MouseEvent.MOUSE_OUT, labelField_mouseOutHandler);
+				} else {
+					labelField.removeEventListener(MouseEvent.MOUSE_DOWN, labelField_mouseDownHandler);
+					labelField.removeEventListener(MouseEvent.MOUSE_OVER, labelField_mouseOverHandler);
+					labelField.removeEventListener(MouseEvent.MOUSE_OUT, labelField_mouseOutHandler);
+				}
 				inputField.enabled = enabled;
 			}
 			
@@ -1027,7 +1047,7 @@ package controls
 			var h2:Number = labelField.getExplicitOrMeasuredHeight();
 			
 			labelField.x = 0 - w;
-			labelField.y = (h2 / 2) - (h / 2);
+			labelField.y = 2;
 			labelField.setActualSize(w, unscaledHeight);
 			
 			inputField.x = 0;
@@ -1197,23 +1217,6 @@ package controls
 		/**
 		 *  @private
 		 */
-		
-		private function labelField_downHandler(event:MouseEvent):void
-		{
-			regX = event.stageX;
-			storedValue = _value;
-			
-			inputField.setFocus();
-			inputField.getTextField().setSelection(0, 0);
-			
-			systemManager.addEventListener(MouseEvent.MOUSE_MOVE, labelField_mouseMoveHandler, true);
-			systemManager.addEventListener(MouseEvent.MOUSE_UP, labelField_mouseUpHandler, true);
-			//addEventListener(Event.MOUSE_LEAVE, mouseLeaveHandler);
-		}
-		
-		/**
-		 *  @private
-		 */
 		private function inputField_focusInHandler(event:FocusEvent):void
 		{
 			focusInHandler(event);
@@ -1340,6 +1343,36 @@ package controls
 			//dispatchEvent(event);
 		}
 		
+		private function inputField_mouseOverHandler (event:MouseEvent):void
+		{
+			if(CursorManager.currentCursorID != CursorManager.NO_CURSOR)
+				event.currentTarget.mouseChildren = false;
+		}
+		
+		private function inputField_mouseOutHandler (event:MouseEvent):void
+		{
+			event.currentTarget.mouseChildren = true;
+		}
+		
+		/**
+		 *  @private
+		 */
+		
+		private function labelField_mouseDownHandler(event:MouseEvent):void
+		{
+			regX = event.stageX;
+			storedValue = _value;
+			
+			inputField.setFocus();
+			inputField.getTextField().setSelection(0, 0);
+			
+			systemManager.addEventListener(MouseEvent.MOUSE_MOVE, labelField_mouseMoveHandler, true);
+			systemManager.addEventListener(MouseEvent.MOUSE_UP, labelField_mouseUpHandler, true);
+			//addEventListener(Event.MOUSE_LEAVE, mouseLeaveHandler);
+			
+			sliderCursorKeep = true;
+		}
+		
 		/**
 		 * 	@private
 		 * 	Mouse move event handler
@@ -1366,7 +1399,33 @@ package controls
 			
 			regX = NaN;
 			
+			if(sliderCursorOut)
+				CursorManager.removeCursor(sliderCursorId);
+			sliderCursorKeep = false;
+			
 			//dispatchEvent(event);
+		}
+		
+		/**
+		 * 	@private
+		 * 	Mouse over handler
+		 */
+		private function labelField_mouseOverHandler(event:MouseEvent):void
+		{
+			if(!sliderCursorKeep)
+				sliderCursorId = CursorManager.setCursor(sliderCursor, CursorManagerPriority.MEDIUM, -7, -2);
+			sliderCursorOut = false;
+		}
+		
+		/**
+		 * 	@private
+		 * 	Mouse over handler
+		 */
+		private function labelField_mouseOutHandler(event:MouseEvent):void
+		{
+			if(!sliderCursorKeep)
+				CursorManager.removeCursor(sliderCursorId);
+			sliderCursorOut = true;
 		}
 	}
 }

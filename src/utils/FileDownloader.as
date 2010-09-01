@@ -1,7 +1,7 @@
-package
+package utils
 {
-	import com.probertson.utils.GZIPEncoder;
-	import com.probertson.utils.GZIPFile;
+	import utils.gzip.GZIPEncoder;
+	import utils.gzip.GZIPFile;
 	
 	import flash.events.Event;
 	import flash.events.EventDispatcher;
