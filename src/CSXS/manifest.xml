@@ -45,8 +45,8 @@
             </MinSize>
           </Geometry>
           <Icons>
-            <Icon Type="Normal">./PP_modulargrid_N.png</Icon>
-            <Icon Type="RollOver">./PP_modulargrid_R.png</Icon>
+            <Icon Type="Normal">./extension_icon_n.png</Icon>
+            <Icon Type="RollOver">./extension_icon_r.png</Icon>
           </Icons>
         </UI>
       </DispatchInfo>

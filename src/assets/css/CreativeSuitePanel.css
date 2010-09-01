@@ -152,31 +152,36 @@ ProgressBar
 	trackSkin: Embed(source="scope_skins.swf", symbol="ProgressBarSkin");
 }
 */
+NumericSlider
+{
+	
+}
+
 Button
 {
 	disabledSkin: Embed(
-		source="assets/button_up.png",
+		source="assets/images/button_up.png",
 		scaleGridLeft="5",
 		scaleGridTop="1",
 		scaleGridRight="6",
 		scaleGridBottom="19"
 		);
 	downSkin: Embed(
-		source="assets/button_down.png",
+		source="assets/images/button_down.png",
 		scaleGridLeft="5",
 		scaleGridTop="1",
 		scaleGridRight="6",
 		scaleGridBottom="19"
 		);
 	overSkin: Embed(
-		source="assets/button_over.png",
+		source="assets/images/button_over.png",
 		scaleGridLeft="5",
 		scaleGridTop="1",
 		scaleGridRight="6",
 		scaleGridBottom="19"
 		);
 	upSkin: Embed(
-		source="assets/button_up.png",
+		source="assets/images/button_up.png",
 		scaleGridLeft="5",
 		scaleGridTop="1",
 		scaleGridRight="6",
@@ -190,10 +195,10 @@ Button
 
 .createdocument
 {
-	upSkin: ClassReference("skins.TransparentButton");
-	upIcon: Embed(source="assets/icon_createdocument_up.png");
-	overIcon: Embed(source="assets/icon_createdocument_down.png");
-	downIcon: Embed(source="assets/icon_createdocument_down.png");
+	upSkin: ClassReference("assets.skins.TransparentButton");
+	upIcon: Embed(source="assets/images/icon_createdocument_up.png");
+	overIcon: Embed(source="assets/images/icon_createdocument_down.png");
+	downIcon: Embed(source="assets/images/icon_createdocument_down.png");
 	
 	paddingTop: 5;
 	paddingBottom: 3;
@@ -203,10 +208,10 @@ Button
 
 .addpattern
 {
-	upSkin: ClassReference("skins.TransparentButton");
-	upIcon: Embed(source="assets/icon_savepattern_up.png");
-	overIcon: Embed(source="assets/icon_savepattern_down.png");
-	downIcon: Embed(source="assets/icon_savepattern_down.png");
+	upSkin: ClassReference("assets.skins.TransparentButton");
+	upIcon: Embed(source="assets/images/icon_savepattern_up.png");
+	overIcon: Embed(source="assets/images/icon_savepattern_down.png");
+	downIcon: Embed(source="assets/images/icon_savepattern_down.png");
 	
 	paddingTop: 5;
 	paddingBottom: 3;
@@ -216,14 +221,14 @@ Button
 
 CheckBox
 {
-	disabledIcon: Embed(source="assets/checkbox_unchecked_up.png");
-	downIcon: Embed(source="assets/checkbox_unchecked_down.png");
-	overIcon: Embed(source="assets/checkbox_unchecked_over.png");
-	upIcon: Embed(source="assets/checkbox_unchecked_up.png");
-	selectedDisabledIcon: Embed(source="assets/checkbox_checked_up.png");
-	selectedDownIcon: Embed(source="assets/checkbox_checked_down.png");
-	selectedOverIcon: Embed(source="assets/checkbox_checked_over.png");
-	selectedUpIcon: Embed(source="assets/checkbox_checked_up.png");
+	disabledIcon: Embed(source="assets/images/checkbox_unchecked_up.png");
+	downIcon: Embed(source="assets/images/checkbox_unchecked_down.png");
+	overIcon: Embed(source="assets/images/checkbox_unchecked_over.png");
+	upIcon: Embed(source="assets/images/checkbox_unchecked_up.png");
+	selectedDisabledIcon: Embed(source="assets/images/checkbox_checked_up.png");
+	selectedDownIcon: Embed(source="assets/images/checkbox_checked_down.png");
+	selectedOverIcon: Embed(source="assets/images/checkbox_checked_over.png");
+	selectedUpIcon: Embed(source="assets/images/checkbox_checked_up.png");
 }
 
 .guides

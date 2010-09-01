@@ -1,4 +1,4 @@
-package skins
+package assets.skins
 {
 	import flash.system.*;
 	

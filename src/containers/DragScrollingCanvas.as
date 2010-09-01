@@ -21,7 +21,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
-package flexlib.containers
+package containers
 {
 	import flash.events.Event;
 	import flash.events.EventPhase;
@@ -29,8 +29,6 @@ package flexlib.containers
 	
 	import mx.containers.Canvas;
 	import mx.managers.CursorManager;
-
-	[IconFile("DragScrollingCanvas.png")]
 	
 	/**
 	 * <code>DragScrollingCanvas</code> is a Canvas component that allows the user to drag
@@ -41,11 +39,11 @@ package flexlib.containers
 	public class DragScrollingCanvas extends Canvas
 	{
 		
-		[Embed(source="assets/drag_a_cursor.png")]
+		[Embed(source="assets/images/drag_a_cursor.png")]
 		[Bindable]
 		private var dragACursor:Class;
 		
-		[Embed(source="assets/drag_b_cursor.png")]
+		[Embed(source="assets/images/drag_b_cursor.png")]
 		[Bindable]
 		private var dragBCursor:Class;
 		
