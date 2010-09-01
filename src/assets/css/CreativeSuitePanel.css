@@ -151,6 +151,19 @@ ProgressBar
 	indeterminateSkin: Embed(source="scope_skins.swf", symbol="ProgressIndeterminateSkin");
 	trackSkin: Embed(source="scope_skins.swf", symbol="ProgressBarSkin");
 }
+
+HRule
+{
+	strokeColor: #909090;
+	shadowColor: #e4e4e4;
+}
+
+VRule
+{
+	strokeColor: #909090;
+	shadowColor: #e4e4e4;
+}
+
 */
 NumericSlider
 {
@@ -235,18 +248,6 @@ CheckBox
 {
 	textRollOverColor: #ffffff;
 	textSelectedColor: #ffffff;
-}
-
-HRule
-{
-	strokeColor: #909090;
-	shadowColor: #e4e4e4;
-}
-
-VRule
-{
-	strokeColor: #909090;
-	shadowColor: #e4e4e4;
 }
 
 TextInput
