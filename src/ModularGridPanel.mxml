@@ -1,23 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <mx:WindowedApplication xmlns:mx="http://www.adobe.com/2006/mxml" 
-						xmlns:flexlib="http://code.google.com/p/flexlib/" 
+						xmlns:container="containers.*" 
+						xmlns:control="controls.*" 
 						layout="absolute" 
 						showStatusBar="false" 
-						creationComplete="initApp();" 
+						creationComplete="init();" 
+						closing="unload();" 
 						minWidth="310" 
-						minHeight="412" 
+						minHeight="402" 
 						maxWidth="310" 
-						maxHeight="412" 
+						maxHeight="402" 
 						width="310" 
-						height="412">
+						height="402" 
+						frameRate="60">
 	
-	<mx:Style source="scope_skins.css"/>
+	<mx:Style source="assets/css/CreativeSuitePanel.css"/>
 	
 	<mx:Script>
 		<![CDATA[
+			import assets.skins.UIFont;
+			
 			import com.adobe.csxs.core.CSXSInterface;
-			import com.adobe.csxs.events.*;
-			import com.adobe.csxs.types.*;
+			import com.adobe.csxs.events.MenuClickEvent;
+			
+			import events.NumericSliderEvent;
 			
 			import flash.display.Bitmap;
 			import flash.display.BitmapData;
@@ -25,292 +31,191 @@
 			import flash.display.Sprite;
 			import flash.geom.Rectangle;
 			
+			import host.Photoshop;
+			
 			import mx.managers.CursorManager;
+			import mx.resources.ResourceBundle;
 			
-			import skins.Styles;
+			[ResourceBundle("ModularGridPanel")]
 			
-			import mx.controls.Alert;
+			private var drawingCanvas:Sprite = new Sprite();
+			
+			private var localStorage:SharedObject = SharedObject.getLocal("conditions");
 			
 			private var conditions:Object = {
-				baselineHeight: {
-					val: 18,
-					uni: "px",
-					min: 1,
-					max: 50
-				},
-				moduleWidth: {
-					val: 66,
-					uni: "px",
-					min: 1,
-					max: 300
-				},
-				moduleBaselines: {
-					val: 4,
-					uni: "bl",
-					min: 0,
-					max: 10
-				},
-				gutterWidth: {
-					val: 18,
-					uni: "px",
-					min: 0,
-					max: 80
-				}
+				baseline: 18,
+				gutter: 18,
+				moduleWidth: 66,
+				moduleHeight: 4,
+				modulesCount: 12,
+				documentWidth: 990
 			};
 			
-			private var inputSuff:String = "Input";
-			
-			private var webURL:String = "http://grid.xizzzy.ru/#panel";
-			
-			[Embed(source="assets/slider_cursor.png")]
+			[Embed(source="assets/images/slider_cursor.png")]
 			[Bindable]
 			public var sliderCursor:Class;
 			
-			private var sliderCursorId:int;
-			private var sliderCursorKeep:Boolean = false;
-			private var sliderCursorOutside:Boolean = false;
-			//private var sliderCursorStartId:String;
-			
-			private var sliderStartX:Number;
-			private var sliderId:String;
-			private var sliderTextInput:TextInput;
-			private var sliderValue:Number;
-			
-			private var _sprite:Sprite = new Sprite();
-			
-			private function initApp():void {
-				StyleManager.getStyleDeclaration("global").setStyle("fontFamily", Styles.getFont());
+			/**
+			 * @private
+			 * Start application
+			 */
+			private function init():void {
+				//CSXSInterface.getInstance().initResourceBundle();
+				//HostEnvironment.appUILocale;
+				resourceManager.localeChain = ["en_US"];
+				var locales:Array = resourceManager.getLocales();
+				//this["log"].text = locales.toString();
 				
-				for(var i:String in conditions){
-					var id:String =  i + inputSuff;
-					this[id].text = conditions[i]["val"] + " " + conditions[i]["uni"];
-					this[id].addEventListener(Event.CHANGE, sliderChange);
-					this[id].addEventListener(FocusEvent.FOCUS_IN, sliderFocus);
-					this[id].addEventListener(FocusEvent.FOCUS_OUT, function (event:FocusEvent):void{removeEventListener(MouseEvent.MOUSE_WHEEL, sliderWheel)});
-					this[id].addEventListener(MouseEvent.MOUSE_OVER, function (event:MouseEvent):void{if(sliderCursorOutside) event.currentTarget.mouseChildren = false;});
-					this[id].addEventListener(MouseEvent.MOUSE_OUT, function (event:MouseEvent):void{event.currentTarget.mouseChildren = true;});
-					
-					this[i].addEventListener(MouseEvent.MOUSE_DOWN, sliderInit);
-					this[i].addEventListener(MouseEvent.MOUSE_OVER, sliderCursorSet);
-					this[i].addEventListener(MouseEvent.MOUSE_OUT, sliderCursorRemove);
+				StyleManager.getStyleDeclaration("global").setStyle("fontFamily", UIFont.getFont());
+				
+				if(localStorage.data.conditions != null){
+					conditions = localStorage.data.conditions;
 				}
-				drawGrid();
 				
-				look.addChild(_sprite);
+				for(var id:String in conditions){
+					this[id].value = conditions[id];
+					this[id].addEventListener(NumericSliderEvent.CHANGE, sliderChangeHandler);
+				}
+				
+				look.addChild(drawingCanvas);
+				drawGrid();
 				
 				// Panel Menu
 				var xmlMenu:XML =
 					<Menu>
-						<MenuItem Label="Website"/>
+						<MenuItem Id="homepage" Label="{resourceManager.getString('ModularGridPanel','homepage')}"/>
 					</Menu>;
 				CSXSInterface.getInstance().setPanelMenu(xmlMenu);
 				CSXSInterface.getInstance().addEventListener(MenuClickEvent.FLYOUT_MENU_CLICK, menuClickHandler);
+				
 			}
 			
-			public function sliderChange(event:Event):void {
-				var pattern:RegExp = new RegExp(inputSuff);
-				var id:String = event.currentTarget.id.replace(pattern, "");
-				var val:Number = parseInt(event.currentTarget.text);
-				setVal(id, val);
+			/**
+			 * @private
+			 * Unload application
+			 */
+			private function unload():void {
+				localStorage.data.conditions = conditions;
+				localStorage.flush();
 			}
 			
-			public function sliderFocus(event:FocusEvent):void {
-				var pattern:RegExp = new RegExp(inputSuff);
-				sliderId = event.currentTarget.id.replace(pattern, "");
-				sliderTextInput = this[event.currentTarget.id];
+			/**
+			 * @private
+			 * Draw modular grid on a canvas
+			 */
+			private function drawGrid():void {
+				var totalWidth:Number = conditions["moduleWidth"] + conditions["gutter"];
+				var totalBaselines:Number = conditions["moduleHeight"] + 1;
+				var totalHeight:Number = conditions["baseline"] * totalBaselines;
+				var moduleHeight:Number = conditions["baseline"] * conditions["moduleHeight"];
 				
-				addEventListener(MouseEvent.MOUSE_WHEEL, sliderWheel);
-			}
-			
-			public function sliderWheel(event:MouseEvent):void {
-				var offsetValue:Number = (event.delta > 0) ? 1 : -1;
-				sliderValue = parseInt(sliderTextInput.text);
-				var val:Number = sliderValue + offsetValue;
+				var documentWidth:Number = this.look.width = conditions["modulesCount"] * totalWidth - conditions["gutter"];
 				
-				setVal(sliderId, val);
-			}
-			
-			public function sliderCursorSet(event:MouseEvent):void {
-				if(sliderCursorOutside)
-				{
-					//sliderCursorKeep = false;
-				}
-				else
-				{
-					sliderCursorRemove(event);
-					sliderCursorId = CursorManager.setCursor(sliderCursor, 1, -7, -2);
-					//MouseEvent.
-				}
-			}
-			
-			public function sliderCursorRemove(event:MouseEvent):void {
-				if(sliderCursorKeep)
-				{
-					sliderCursorOutside = true;
-				}
-				else
-				{
-					sliderCursorOutside = false;
-					CursorManager.removeCursor(sliderCursorId);
-				}
-				//removeEventListener(MouseEvent.MOUSE_OVER, sliderCursorSet);
-			}
-			
-			public function sliderInit(event:MouseEvent):void
-			{
-				sliderStartX = event.stageX;
-				sliderId = event.currentTarget.id;
-				sliderTextInput = this[sliderId + inputSuff];
-				sliderValue = parseInt(sliderTextInput.text);
+				var bmpData:BitmapData = new BitmapData(totalWidth, totalHeight, false, 0xfff2f2);
 				
-				sliderTextInput.setFocus();
+				var rect:Rectangle = new Rectangle(0, 0, conditions["moduleWidth"], moduleHeight);
+				bmpData.fillRect(rect, 0xffe6e6);
 				
-				sliderCursorKeep = true;
+				rect = new Rectangle(conditions["moduleWidth"], moduleHeight, conditions["gutter"], conditions["baseline"]);
+				bmpData.fillRect(rect, 0xffffff);
 				
-				addEventListener(MouseEvent.MOUSE_MOVE, sliderMove);
-				addEventListener(MouseEvent.MOUSE_UP, sliderStop);
-			}
-			
-			public function sliderMove(event:MouseEvent):void
-			{
-				var offsetValue:Number = event.stageX - sliderStartX;
-				var val:Number = sliderValue + offsetValue;
-				setVal(sliderId, val);
-			}
-			
-			public function sliderStop(event:MouseEvent):void
-			{
-				removeEventListener(MouseEvent.MOUSE_MOVE, sliderMove);
-				
-				sliderCursorKeep = false;
-				
-				if(sliderCursorOutside)
-				{
-					sliderCursorRemove(event);
-				}
-			}
-			
-			private function setVal(id:String, val:Number):void {
-				if(val > conditions[id]["max"])
-				{
-					conditions[id]["val"] = conditions[id]["max"];
-					this[id + inputSuff].text = conditions[id]["max"] + " " + conditions[id]["uni"];
-				}
-				else if(val < conditions[id]["min"])
-				{
-					conditions[id]["val"] = conditions[id]["min"];
-					this[id + inputSuff].text = conditions[id]["min"] + " " + conditions[id]["uni"];
-				}
-				else if(isNaN(val))
-				{
-					this[id + inputSuff].text = conditions[id]["val"] + " " + conditions[id]["uni"];
-				}
-				else
-				{
-					conditions[id]["val"] = val;
-					this[id + inputSuff].text = val + " " + conditions[id]["uni"];
-					drawGrid();
-				}
-			}
-			
-			public function drawGrid():void {
-				var total_width:Number = conditions["moduleWidth"]["val"] + conditions["gutterWidth"]["val"];
-				var total_baselines:Number = conditions["moduleBaselines"]["val"] + 1;
-				var total_height:Number = conditions["baselineHeight"]["val"] * total_baselines;
-				var module_height:Number = conditions["baselineHeight"]["val"] * conditions["moduleBaselines"]["val"];
-				
-				var _bmpData:BitmapData = new BitmapData(total_width, total_height, false, 0xfff2f2);
-				
-				var _rect:Rectangle = new Rectangle(0, 0, conditions["moduleWidth"]["val"], module_height);
-				_bmpData.fillRect(_rect, 0xffe6e6);
-				
-				_rect = new Rectangle(conditions["moduleWidth"]["val"], module_height, conditions["gutterWidth"]["val"], conditions["baselineHeight"]["val"]);
-				_bmpData.fillRect(_rect, 0xffffff);
-				
-				for(var i:Number = 1; i <=total_baselines; i++){
-					_rect = new Rectangle(0, conditions["baselineHeight"]["val"] * i - 1, total_width, 1);
-					_bmpData.fillRect(_rect, 0xe8bebe);
+				for(var i:Number = 1; i <=totalBaselines; i++){
+					rect = new Rectangle(0, conditions["baseline"] * i - 1, totalWidth, 1);
+					bmpData.fillRect(rect, 0xe8bebe);
 				}
 				
 				if(guides.selected == true){
-					_rect = new Rectangle(0, 0, total_width, 1);
-					_bmpData.fillRect(_rect, 0x4affff);
+					rect = new Rectangle(0, 0, totalWidth, 1);
+					bmpData.fillRect(rect, 0x4affff);
 					
-					_rect = new Rectangle(0, conditions["baselineHeight"]["val"] * conditions["moduleBaselines"]["val"], total_width, 1);
-					_bmpData.fillRect(_rect, 0x4affff);
+					rect = new Rectangle(0, conditions["baseline"] * conditions["moduleBaselines"], totalWidth, 1);
+					bmpData.fillRect(rect, 0x4affff);
 					
-					_rect = new Rectangle(0, 0, 1, total_height);
-					_bmpData.fillRect(_rect, 0x4affff);
+					rect = new Rectangle(0, 0, 1, totalHeight);
+					bmpData.fillRect(rect, 0x4affff);
 					
-					_rect = new Rectangle(conditions["moduleWidth"]["val"], 0, 1, total_height);
-					_bmpData.fillRect(_rect, 0x4affff);
+					rect = new Rectangle(conditions["moduleWidth"], 0, 1, totalHeight);
+					bmpData.fillRect(rect, 0x4affff);
 				}
 				
-				//var _bmp:Bitmap = new Bitmap( _bmpData );
-				//look.addChild(_bmp);
-				
-				_sprite.graphics.clear();
-				_sprite.graphics.beginBitmapFill(_bmpData, null, true, false);
-				_sprite.graphics.drawRect(0, 0, 900, 900);
-				_sprite.graphics.endFill();
+				drawingCanvas.graphics.clear();
+				drawingCanvas.graphics.beginBitmapFill(bmpData, null, true, false);
+				drawingCanvas.graphics.drawRect(0, 0, documentWidth, 1000);
+				drawingCanvas.graphics.endFill();
 			}
 			
-			public function callApp():void {
+			/**
+			 * @private
+			 * Call the host object
+			 */
+			private function callHost():void {
 				//check host here if need
 				/*
 				[Bindable]
 				private var hostName:String = HostObject.mainExtension;
 				hostName.indexOf('photoshop') > -1
 				*/
-				var photoshop:PhotoshopApp = new PhotoshopApp();
-				photoshop.createDoc(conditions["baselineHeight"]["val"], conditions["moduleWidth"]["val"], conditions["moduleBaselines"]["val"], conditions["gutterWidth"]["val"], guides.selected);
+				var app:Photoshop = new Photoshop();
+				app.createDoc(conditions["baselineHeight"]["val"], conditions["moduleWidth"]["val"], conditions["moduleBaselines"]["val"], conditions["gutterWidth"]["val"], conditions["modulesCount"]["val"], guides.selected);
 				//logger.text = photoshop.width;
 			}
 			
-			// MENU HANDLER
-			public function menuClickHandler(event:MenuClickEvent):void {
-				switch (event.menuName)
+			/**
+			 * @private
+			 * Store changes and draw grid
+			 */
+			private function sliderChangeHandler(event:Event):void {
+				conditions[event.currentTarget.id] = event.currentTarget.value;
+				
+				this.documentWidth.value = conditions["documentWidth"] = (conditions["gutter"] + conditions["moduleWidth"]) * conditions["modulesCount"] - conditions["gutter"];
+				
+				drawGrid();
+			}
+			
+			/**
+			 * @private
+			 * Menu handler
+			 */
+			private function menuClickHandler(event:MenuClickEvent):void {
+				switch (event.menuId)
 				{
-					case "Website":
-						var urlToNav:URLRequest = new URLRequest(webURL);
+					case "homepage":
+						var urlToNav:URLRequest = new URLRequest("http://grid.xizzzy.ru/#panel");
 						navigateToURL(urlToNav);
 						break;
 					default:
-						trace("clicked " + event.menuName);
+						trace("clicked " + event.menuId);
 				}
 			}
 			
 		]]>
 	</mx:Script>
 	
-	<mx:Label text="Baseline:" textAlign="right" width="75" height="18" x="5" y="5" id="baselineHeight"/>
-	<mx:TextInput x="85" y="5" height="18" width="50" text="" id="baselineHeightInput"/>
+	<!-- left column -->
+	<control:NumericSlider x="105" y="5" width="50" height="18" id="baseline" label="{resourceManager.getString('ModularGridPanel','baseline')+':'}" minimum="1" maximum="50" value="0" stepSize="1" particle="px" tabIndex="1" toolTip="{resourceManager.getString('ModularGridPanel','baseline_tooltip')}" />
+	<control:NumericSlider x="105" y="28" width="50" height="18" id="moduleWidth" label="{resourceManager.getString('ModularGridPanel','module_width')+':'}" minimum="1" maximum="300" value="0" stepSize="1" particle="px" tabIndex="3" toolTip="{resourceManager.getString('ModularGridPanel','module_width_tooltip')}" />
+	<control:NumericSlider x="105" y="51" width="50" height="18" id="modulesCount" label="{resourceManager.getString('ModularGridPanel','modules_count')+':'}" minimum="4" maximum="60" value="0" stepSize="1" particle="md" tabIndex="5" toolTip="{resourceManager.getString('ModularGridPanel','modules_count_tooltip')}" />
 	
-	<mx:Label text="Gutter:" textAlign="right" width="75" height="18" x="5" y="28" id="gutterWidth"/>
-	<mx:TextInput x="85" y="28" height="18" width="50" text="" id="gutterWidthInput"/>
+	<!-- right column -->
+	<control:NumericSlider x="255" y="5" width="50" height="18" id="gutter" label="{resourceManager.getString('ModularGridPanel','gutter')+':'}" minimum="0" maximum="80" value="0" stepSize="1" particle="px" tabIndex="2" toolTip="{resourceManager.getString('ModularGridPanel','gutter_tooltip')}" />
+	<control:NumericSlider x="255" y="28" width="50" height="18" id="moduleHeight" label="{resourceManager.getString('ModularGridPanel','module_height')+':'}" minimum="0" maximum="10" value="0" stepSize="1" particle="bl" tabIndex="4" toolTip="{resourceManager.getString('ModularGridPanel','module_height_tooltip')}" />
+	<control:NumericSlider x="255" y="51" width="50" height="18" id="documentWidth" label="{resourceManager.getString('ModularGridPanel','total_width')+':'}" minimum="0" maximum="9880" value="0" stepSize="1" enabled="false" particle="px" tabIndex="6" toolTip="{resourceManager.getString('ModularGridPanel','total_width_tooltip')}" />
 	
-	<mx:Label text="Module width:" textAlign="right" width="85" height="18" x="165" y="5" id="moduleWidth"/>
-	<mx:TextInput x="255" y="5" height="18" width="50" text="" id="moduleWidthInput"/>
+	<container:DragScrollingCanvas x="5" y="74" width="300" height="300" childrenDoDrag="true" horizontalScrollPolicy="off" verticalScrollPolicy="off" backgroundColor="#FFFFFF">
+		<mx:UIComponent width="900" height="1000" x="0" y="0" id="look"/>
+	</container:DragScrollingCanvas>
 	
-	<mx:Label text="Module height:" textAlign="right" width="85" height="18" x="165" y="28" id="moduleBaselines"/>
-	<mx:TextInput x="255" y="28" height="18" width="50" text="" id="moduleBaselinesInput"/>
-	
-	<mx:HRule x="5" y="51" width="300"/>
-	
-	<mx:CheckBox x="5" y="58" label="Create guides" selected="false" id="guides" click="drawGrid();" width="150" height="18"/>
-	
-	<!--
-	<mx:Canvas width="300" height="300" x="5" y="81" horizontalScrollPolicy="off" verticalScrollPolicy="off">
-		<mx:UIComponent width="900" height="900" x="0" y="0" id="look"/>
+	<mx:Canvas width="298" height="23" x="6" y="75" backgroundColor="#000000" backgroundAlpha="0.5">
+		<mx:CheckBox x="4" y="2" label="{resourceManager.getString('ModularGridPanel','guides')}" selected="false" id="guides" click="drawGrid();" width="100" height="18" tabIndex="6" color="#FFFFFF" styleName="guides" toolTip="{resourceManager.getString('ModularGridPanel','guides_tooltip')}"/>
 	</mx:Canvas>
-	-->
 	
-	<flexlib:DragScrollingCanvas x="5" y="81" width="300" height="300" childrenDoDrag="true" horizontalScrollPolicy="off" verticalScrollPolicy="off">
-		<mx:UIComponent width="900" height="900" x="0" y="0" id="look"/>
-	</flexlib:DragScrollingCanvas>
+	<mx:Button x="4" y="378" width="243" label="{resourceManager.getString('ModularGridPanel','create_grid')}" click="callHost();" tabIndex="7"/>
+	<mx:Button x="250" y="378" width="26" click="void;" styleName="createdocument" toolTip="{resourceManager.getString('ModularGridPanel','create_document_tooltip')}"/>
+	<mx:Button x="280" y="378" width="26" click="void;" styleName="addpattern" toolTip="{resourceManager.getString('ModularGridPanel','add_pattern_tooltip')}"/>
 	
 	<!--
-	<mx:TextArea x="192" y="268" width="110" height="110" id="logger"/>
+	<mx:TextArea width="300" height="200" x="5" y="174" id="log"></mx:TextArea>
+	<mx:NumericStepper x="20" y="215" />
 	-->
-	<mx:Button x="5" y="386" width="300" label="Create grid" click="callApp();"/>
+	
 </mx:WindowedApplication>
