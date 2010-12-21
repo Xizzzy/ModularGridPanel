@@ -1,10 +1,10 @@
 global
 {
 	color: #333333;
-	fontFamily: Tahoma;
-	fontWeight: normal;
-	fontSize: 10;
-	themeColor: #70B2EE;
+	/*fontFamily: Tahoma;*/
+	/*fontWeight: normal;*/
+	/*fontSize: 10;*/
+	/*themeColor: #70B2EE;*/
 	focusThickness: 1;
 	focusRoundedCorners: 0;
 }
@@ -15,8 +15,8 @@ WindowedApplication {
 	paddingTop: 5px;
 	paddingBottom: 5px;
 	horizontalAlign: "left";
-	backgroundImage: "";
-	backgroundColor: #D6D6D6;
+	/*backgroundImage: "";*/
+	/*backgroundColor: #D6D6D6;*/
 }
 /*
 Slider
@@ -152,86 +152,6 @@ ProgressBar
 	trackSkin: Embed(source="scope_skins.swf", symbol="ProgressBarSkin");
 }
 
-HRule
-{
-	strokeColor: #909090;
-	shadowColor: #e4e4e4;
-}
-
-VRule
-{
-	strokeColor: #909090;
-	shadowColor: #e4e4e4;
-}
-
-*/
-NumericSlider
-{
-	
-}
-
-Button
-{
-	disabledSkin: Embed(
-		source="assets/images/button_up.png",
-		scaleGridLeft="5",
-		scaleGridTop="1",
-		scaleGridRight="6",
-		scaleGridBottom="19"
-		);
-	downSkin: Embed(
-		source="assets/images/button_down.png",
-		scaleGridLeft="5",
-		scaleGridTop="1",
-		scaleGridRight="6",
-		scaleGridBottom="19"
-		);
-	overSkin: Embed(
-		source="assets/images/button_over.png",
-		scaleGridLeft="5",
-		scaleGridTop="1",
-		scaleGridRight="6",
-		scaleGridBottom="19"
-		);
-	upSkin: Embed(
-		source="assets/images/button_up.png",
-		scaleGridLeft="5",
-		scaleGridTop="1",
-		scaleGridRight="6",
-		scaleGridBottom="19"
-		);
-	leading: 0;
-	textRollOverColor: #333333;
-	textSelectedColor: #333333;
-	fontWeight: normal;
-}
-
-.createdocument
-{
-	upSkin: ClassReference("assets.skins.TransparentButton");
-	upIcon: Embed(source="assets/images/icon_createdocument_up.png");
-	overIcon: Embed(source="assets/images/icon_createdocument_down.png");
-	downIcon: Embed(source="assets/images/icon_createdocument_down.png");
-	
-	paddingTop: 5;
-	paddingBottom: 3;
-	paddingLeft: 6;
-	paddingRight: 4;
-}
-
-.addpattern
-{
-	upSkin: ClassReference("assets.skins.TransparentButton");
-	upIcon: Embed(source="assets/images/icon_savepattern_up.png");
-	overIcon: Embed(source="assets/images/icon_savepattern_down.png");
-	downIcon: Embed(source="assets/images/icon_savepattern_down.png");
-	
-	paddingTop: 5;
-	paddingBottom: 3;
-	paddingLeft: 4;
-	paddingRight: 4;
-}
-
 CheckBox
 {
 	disabledIcon: Embed(source="assets/images/checkbox_unchecked_up.png");
@@ -248,6 +168,122 @@ CheckBox
 {
 	textRollOverColor: #ffffff;
 	textSelectedColor: #ffffff;
+}
+
+HRule
+{
+	strokeColor: #909090;
+	shadowColor: #e4e4e4;
+}
+
+
+
+*/
+VRule
+{
+	strokeColor: #909090;
+	shadowColor: #e4e4e4;
+}
+
+Alert {
+	color: #333333;
+	
+	textAlign: "left";
+	
+	backgroundAlpha: 1;
+	
+	cornerRadius: 0;
+	borderStyle: solid;
+	borderThickness: 1;
+	borderColor: #000000;
+	
+	/*header-height: 12;*/
+	paddingBottom: 0;
+	paddingLeft: 0;
+	paddingRight: 0;
+	paddingTop: 0;
+	
+	modalTransparencyBlur: 0;
+	modalTransparency: 0;
+	modalTransparencyColor: #000000;
+	modalTransparencyDuration: 0;
+	
+	drop-shadow-color: #000000;
+	
+	buttonStyleName: "alertButton";
+	/*messageStyleName: "alertMessage";*/
+}
+
+.alertButton
+{
+	textRollOverColor: #333333;
+	textSelectedColor: #333333;
+}
+
+Button
+{
+	disabledSkin: Embed(
+		source="assets/images/button_disabled.png",
+		scaleGridLeft="4",
+		scaleGridTop="4",
+		scaleGridRight="5",
+		scaleGridBottom="16"
+		);
+	downSkin: Embed(
+		source="assets/images/button_down.png",
+		scaleGridLeft="4",
+		scaleGridTop="4",
+		scaleGridRight="5",
+		scaleGridBottom="16"
+		);
+	overSkin: Embed(
+		source="assets/images/button_over.png",
+		scaleGridLeft="4",
+		scaleGridTop="4",
+		scaleGridRight="5",
+		scaleGridBottom="16"
+		);
+	upSkin: Embed(
+		source="assets/images/button_up.png",
+		scaleGridLeft="4",
+		scaleGridTop="4",
+		scaleGridRight="5",
+		scaleGridBottom="16"
+		);
+	leading: 0;
+	textRollOverColor: #333333;
+	textSelectedColor: #333333;
+	fontWeight: normal;
+}
+
+.createdocument
+{
+	disabledSkin: ClassReference("assets.skins.TransparentButton");
+	upSkin: ClassReference("assets.skins.TransparentButton");
+	upIcon: Embed(source="assets/images/icon_createdocument_up.png");
+	overIcon: Embed(source="assets/images/icon_createdocument_down.png");
+	downIcon: Embed(source="assets/images/icon_createdocument_down.png");
+	disabledIcon: Embed(source="assets/images/icon_createdocument_disabled.png");
+	
+	paddingTop: 5;
+	paddingBottom: 3;
+	paddingLeft: 6;
+	paddingRight: 4;
+}
+
+.addpattern
+{
+	disabledSkin: ClassReference("assets.skins.TransparentButton");
+	upSkin: ClassReference("assets.skins.TransparentButton");
+	upIcon: Embed(source="assets/images/icon_savepattern_up.png");
+	overIcon: Embed(source="assets/images/icon_savepattern_down.png");
+	downIcon: Embed(source="assets/images/icon_savepattern_down.png");
+	disabledIcon: Embed(source="assets/images/icon_savepattern_disabled.png");
+	
+	paddingTop: 5;
+	paddingBottom: 3;
+	paddingLeft: 4;
+	paddingRight: 4;
 }
 
 TextInput

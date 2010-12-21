@@ -4,8 +4,7 @@
 						xmlns:control="controls.*" 
 						layout="absolute" 
 						showStatusBar="false" 
-						creationComplete="loadPanel();" 
-						closing="unloadPanel();" 
+						creationComplete="initPanel();" 
 						minWidth="310" 
 						minHeight="402" 
 						maxWidth="310" 
@@ -18,9 +17,8 @@
 	
 	<mx:Script>
 		<![CDATA[
-			import assets.skins.UIFont;
-			
 			import com.adobe.csxs.core.CSXSInterface;
+			import com.adobe.csxs.events.CSXSEvent;
 			import com.adobe.csxs.events.MenuClickEvent;
 			import com.adobe.csxs.types.*;
 			
@@ -30,22 +28,46 @@
 			import flash.display.BitmapData;
 			import flash.display.Graphics;
 			import flash.display.Sprite;
+			import flash.events.Event;
+			import flash.events.IOErrorEvent;
+			import flash.filesystem.File;
 			import flash.geom.Rectangle;
 			
 			import hosts.CreativeSuitePhotoshop;
 			
+			import mx.controls.Alert;
+			import mx.controls.ToolTip;
+			import mx.events.ToolTipEvent;
+			import mx.managers.ToolTipManager;
 			import mx.resources.ResourceBundle;
+			import mx.resources.ResourceManager;
 			
 			[ResourceBundle("ModularGridPanel")]
 			
-			//private var hostName:String = HostObject.mainExtension;
-			
-			private var hostApplication:CreativeSuitePhotoshop = new CreativeSuitePhotoshop();
-			
+			/**
+			 * @private
+			 * Canvas
+			 */
 			private var drawingCanvas:Sprite = new Sprite();
 			
+			/**
+			 * @private
+			 * localStorage
+			 */
 			private var localStorage:SharedObject = SharedObject.getLocal("conditions");
 			
+			/**
+			 * @private
+			 * host
+			 */
+			private var host:CreativeSuitePhotoshop = new CreativeSuitePhotoshop();
+			
+			public var tip:ToolTip;
+			
+			/**
+			 * @private
+			 * Conditions
+			 */
 			private var conditions:Object = {
 				baseline: 18,
 				gutter: 18,
@@ -55,21 +77,43 @@
 				documentWidth: 990
 			};
 			
+			public static const HOSTAPP:Object = {
+				createDocument: "createDocument",
+				addPattern: "addPattern",
+				createGrid: "createGrid"
+			};
+			
 			/**
 			 * @private
 			 * Start application
 			 */
-			private function loadPanel():void
+			private function initPanel():void
 			{
+				/*
+				var hostName:String = HostObject.mainExtension;
+				if(hostName.indexOf("photoshop") > -1){
+				}
+				*/
 				
-				CSXSInterface.getInstance().initResourceBundle();
+				//CSXSInterface.getInstance().initResourceBundle();
+				
+				var result:SyncRequestResult = CSXSInterface.getInstance().getHostEnvironment();
+				var hostData:HostEnvironment = result.data;
+				var skinInfo:AppSkinInfo = hostData.appSkinInfo;
+				var globalStyle:CSSStyleDeclaration = StyleManager.getStyleDeclaration("global");
+				
+				var backgroundColor:uint = skinInfo.panelBackgroundColor.color.rgb;
+				
+				StyleManager.getStyleDeclaration("WindowedApplication").setStyle("backgroundColor", backgroundColor);
+				StyleManager.getStyleDeclaration("Alert").setStyle("backgroundColor", backgroundColor);
+				
+				globalStyle.setStyle("fontFamily", skinInfo.baseFontFamily);
+				globalStyle.setStyle("fontSize", skinInfo.baseFontSize);
 				
 				resourceManager.localeChain = ["en_US"];
-				var locales:Array = resourceManager.getLocales();
-				//this["log"].text = locales.toString();
-				//log.text = app;
+				//var locales:Array = resourceManager.getLocales();
 				
-				StyleManager.getStyleDeclaration("global").setStyle("fontFamily", UIFont.getFont());
+				//StyleManager.getStyleDeclaration("global").setStyle("fontFamily", UIFont.getFont());
 				
 				if(localStorage.data.conditions != null){
 					conditions = localStorage.data.conditions;
@@ -83,25 +127,23 @@
 				look.addChild(drawingCanvas);
 				drawGrid();
 				
+				//if(hostData.isAppOffline)
+					//Alert.show("Need Internet connection.", "Cannot connect", 4, this);
+				
+				// add listener for change tooltip position
+				addEventListener(ToolTipEvent.TOOL_TIP_SHOW, toolTipShowHandle, true, 0, true);
+				//CSXSInterface.getInstance().addEventListener(Event.GO_OFFLINE, function(event:Event)());
+				
 				// Panel Menu
 				var xmlMenu:XML =
 					<Menu>
-						<MenuItem Id="homepage" Label=""/>
+						<MenuItem Id="website" Label=""/>
+						<MenuItem Id="clear_cache" Label=""/>
 					</Menu>;
-				xmlMenu.MenuItem[0].@Label = resourceManager.getString('ModularGridPanel','homepage');
+				xmlMenu.MenuItem[0].@Label = resourceManager.getString('ModularGridPanel','website');
+				xmlMenu.MenuItem[1].@Label = resourceManager.getString('ModularGridPanel','clear_cache');
 				CSXSInterface.getInstance().setPanelMenu(xmlMenu);
 				CSXSInterface.getInstance().addEventListener(MenuClickEvent.FLYOUT_MENU_CLICK, menuClickHandler);
-				
-			}
-			
-			/**
-			 * @private
-			 * Unload application
-			 */
-			private function unloadPanel():void
-			{
-				localStorage.data.conditions = conditions;
-				localStorage.flush();
 			}
 			
 			/**
@@ -115,19 +157,20 @@
 				var totalHeight:Number = conditions["baseline"] * totalBaselines;
 				var moduleHeight:Number = conditions["baseline"] * conditions["moduleHeight"];
 				
-				var bmpData:BitmapData = new BitmapData(totalWidth, totalHeight, false, 0xfff2f2);
+				var bmpData:BitmapData = new BitmapData(totalWidth, totalHeight, false, 0xfde1e2);
 				
 				var rect:Rectangle = new Rectangle(0, 0, conditions["moduleWidth"], moduleHeight);
-				bmpData.fillRect(rect, 0xffe6e6);
+				bmpData.fillRect(rect, 0xfbb4b6);
 				
 				rect = new Rectangle(conditions["moduleWidth"], moduleHeight, conditions["gutter"], conditions["baseline"]);
 				bmpData.fillRect(rect, 0xffffff);
 				
 				for(var i:Number = 1; i <=totalBaselines; i++){
 					rect = new Rectangle(0, conditions["baseline"] * i - 1, totalWidth, 1);
-					bmpData.fillRect(rect, 0xe8bebe);
+					bmpData.fillRect(rect, 0xe23e43);
 				}
 				
+				/*
 				if(guides.selected == true){
 					rect = new Rectangle(0, 0, totalWidth, 1);
 					bmpData.fillRect(rect, 0x4affff);
@@ -141,6 +184,9 @@
 					rect = new Rectangle(conditions["moduleWidth"], 0, 1, totalHeight);
 					bmpData.fillRect(rect, 0x4affff);
 				}
+				*/
+				
+				look.width = conditions["documentWidth"];
 				
 				drawingCanvas.graphics.clear();
 				drawingCanvas.graphics.beginBitmapFill(bmpData, null, true, false);
@@ -150,30 +196,72 @@
 			
 			/**
 			 * @private
-			 * Create grid on host application
+			 * execute host command
 			 */
-			private function createGrid():void
+			private function executeHost(command:String):void
 			{
-				//if(hostName.indexOf('photoshop') > -1)
-				hostApplication.createGrid(conditions["baseline"], conditions["gutter"], conditions["moduleWidth"], conditions["moduleHeight"], conditions["documentWidth"]);
+				var downloadUrl:String  = Settings.siteUrl
+										+ Settings.patternPath
+										+ conditions["baseline"] + "-"
+										+ conditions["gutter"] + "-"
+										+ conditions["moduleWidth"] + "-"
+										+ conditions["moduleHeight"] + "-"
+										+ host.name + ".pat";
+				
+				host.addEventListener(IOErrorEvent.IO_ERROR, hostErrorHandler);
+				host.addEventListener(Event.COMPLETE, hostCompleteHandler);
+				
+				switch(command)
+				{
+					case HOSTAPP.createDocument:
+						host.createDocument(conditions["documentWidth"]);
+						break;
+					case HOSTAPP.addPattern:
+						throbber.play();
+						createGridButton.enabled = false;
+						addPatternButton.enabled = false;
+						host.addPattern(downloadUrl);
+						break;
+					case HOSTAPP.createGrid:
+					default:
+						throbber.play();
+						createGridButton.enabled = false;
+						addPatternButton.enabled = false;
+						host.createGrid(downloadUrl, conditions["documentWidth"]);
+						break;
+				}
 			}
 			
 			/**
 			 * @private
-			 * Create new document in host application
+			 * host complete handler
 			 */
-			private function createDocument():void
+			private function hostCompleteHandler(event:Event):void
 			{
-				hostApplication.createDocument(conditions["documentWidth"]);
+				//Alert.show("All operations is done.", "Complete!", 4, parent as Sprite);
+				
+				throbber.stop();
+				createGridButton.enabled = true;
+				addPatternButton.enabled = true;
+				
+				host.removeEventListener(IOErrorEvent.IO_ERROR, hostErrorHandler);
+				host.removeEventListener(Event.COMPLETE, hostCompleteHandler);
 			}
 			
 			/**
 			 * @private
-			 * Put pattern to presets
+			 * host error handler
 			 */
-			private function addPattern():void
+			private function hostErrorHandler(event:IOErrorEvent):void
 			{
-				hostApplication.addPattern(conditions["baseline"], conditions["gutter"], conditions["moduleWidth"], conditions["moduleHeight"]);
+				Alert.show(event.text, resourceManager.getString('ModularGridPanel','ioerror_title'), 4, parent as Sprite);
+				
+				throbber.stop();
+				createGridButton.enabled = true;
+				addPatternButton.enabled = true;
+				
+				host.removeEventListener(IOErrorEvent.IO_ERROR, hostErrorHandler);
+				host.removeEventListener(Event.COMPLETE, hostCompleteHandler);
 			}
 			
 			/**
@@ -182,11 +270,32 @@
 			 */
 			private function sliderChangeHandler(event:Event):void
 			{
-				conditions[event.currentTarget.id] = event.currentTarget.value;
+				var id:String = event.currentTarget.id;
+				conditions[id] = event.currentTarget.value;
+				localStorage.data.conditions = conditions;
+				localStorage.flush();
 				
-				this.documentWidth.value = conditions["documentWidth"] = (conditions["gutter"] + conditions["moduleWidth"]) * conditions["modulesCount"] - conditions["gutter"];
+				conditions["documentWidth"] = (conditions["gutter"] + conditions["moduleWidth"]) * conditions["modulesCount"] - conditions["gutter"];
+				documentWidth.value = conditions["documentWidth"];
 				
 				drawGrid();
+			}
+			
+			/**
+			 * @private
+			 * change tip position
+			 */
+			private function toolTipShowHandle(event:ToolTipEvent):void
+			{
+				var ay1:Number = event.target.y;
+				var ay2:Number = ay1 + event.target.height;
+				
+				var by1:Number = event.toolTip.y;
+				var by2:Number = by1 + event.toolTip.height;
+				
+				if(Math.max(ay1, by1) <= Math.min(ay2, by2))
+					event.toolTip.y = ay1 - event.toolTip.height - 2;
+				
 			}
 			
 			/**
@@ -195,15 +304,26 @@
 			 */
 			private function menuClickHandler(event:MenuClickEvent):void
 			{
+				//Alert.show(event.menuId, "Menu", 4, parent as Sprite);
+				
 				switch (event.menuId)
 				{
-					case "homepage":
-						var urlToNav:URLRequest = new URLRequest("http://grid.xizzzy.ru/#panel");
+					case "website":
+						var urlToNav:URLRequest = new URLRequest(Settings.siteUrl+"#panel");
 						navigateToURL(urlToNav);
+						break;
+					case "clear_cache":
+						var patternDir:File = File.applicationStorageDirectory.resolvePath("pattern");
+						if (patternDir.exists)
+							patternDir.deleteDirectoryAsync(true);
+						var patternsDir:File = File.applicationStorageDirectory.resolvePath("patterns");
+						if (patternsDir.exists)
+							patternsDir.deleteDirectoryAsync(true);
 						break;
 					default:
 						trace("clicked " + event.menuId);
 				}
+				
 			}
 			
 		]]>
@@ -223,13 +343,22 @@
 		<mx:UIComponent width="900" height="1000" x="0" y="0" id="look"/>
 	</container:DragScrollingCanvas>
 	
+	<!--
 	<mx:Canvas width="298" height="23" x="6" y="75" backgroundColor="#000000" backgroundAlpha="0.5">
 		<mx:CheckBox x="4" y="2" label="{resourceManager.getString('ModularGridPanel','guides')}" selected="false" id="guides" click="drawGrid();" width="100" height="18" tabIndex="6" color="#FFFFFF" styleName="guides" toolTip="{resourceManager.getString('ModularGridPanel','guides_tooltip')}"/>
 	</mx:Canvas>
+	-->
 	
-	<mx:Button x="4" y="378" width="243" click="createGrid();" label="{resourceManager.getString('ModularGridPanel','create_grid')}" tabIndex="7"/>
-	<mx:Button x="250" y="378" width="26" click="createDocument();" styleName="createdocument" toolTip="{resourceManager.getString('ModularGridPanel','create_document_tooltip')}"/>
-	<mx:Button x="280" y="378" width="26" click="addPattern();" styleName="addpattern" toolTip="{resourceManager.getString('ModularGridPanel','add_pattern_tooltip')}"/>
+	<mx:Button x="4" y="378" width="210" click="executeHost(HOSTAPP.createGrid);" id="createGridButton" label="{resourceManager.getString('ModularGridPanel','create_grid')}" tabIndex="7"/>
+	
+	<mx:VRule x="218" y="379" width="1" height="18" />
+	
+	<mx:Button x="223" y="378" width="26" click="executeHost(HOSTAPP.createDocument);" id="createDocumentButton" styleName="createdocument" toolTip="{resourceManager.getString('ModularGridPanel','create_document_tooltip')}"/>
+	<mx:Button x="252" y="378" width="26" click="executeHost(HOSTAPP.addPattern);" id="addPatternButton" styleName="addpattern" toolTip="{resourceManager.getString('ModularGridPanel','add_pattern_tooltip')}"/>
+	
+	<mx:VRule x="282" y="379" width="1" height="18" />
+	
+	<control:Throbber x="289" y="381" id="throbber" />
 	
 	<!--
 	<mx:TextArea width="300" height="200" x="5" y="174" id="log"></mx:TextArea>

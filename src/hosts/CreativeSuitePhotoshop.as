@@ -1,136 +1,205 @@
 package hosts
 {
-	//import com.adobe.csawlib.photoshop.Photoshop;
-	//import com.adobe.photoshop.*;
+	import com.adobe.csawlib.photoshop.Photoshop;
+	import com.adobe.photoshop.*;
 	
+	//import flash.display.Sprite;
 	import flash.events.Event;
+	import flash.events.EventDispatcher;
+	import flash.events.IOErrorEvent;
+	
+	//import mx.controls.Alert;
+	//import mx.core.Application;
 	
 	import utils.HttpDownloader;
-
-	public class CreativeSuitePhotoshop
+	
+	public class CreativeSuitePhotoshop extends EventDispatcher
 	{
-		//private var application:Application;
-		//private var document:Document;
-		private var documentWidth:int;
+		/**
+		 * @private
+		 * application
+		 */
+		private var application:com.adobe.photoshop.Application = Photoshop.app;
 		
-		private var baseline:int;
-		private var gutter:int;
-		private var moduleWidth:int;
-		private var moduleHeight:int;
+		/**
+		 * @private
+		 * document
+		 */
+		private var document:Document;
 		
+		/**
+		 * @private
+		 * patterns
+		 */
+		//private var patternList:ActionList;
+		
+		private var patternIndex:Number;
 		private var patternName:String;
 		
-		private var downloadUrl:String = "http://grid.xizzzy.ru/pattern/";
-		private var downloadUrlEnd:String = "-photoshop.pat";
+		/**
+		 * @private
+		 * downloader
+		 */
+		public var downloader:HttpDownloader = new HttpDownloader();
 		
-		private var localPath:String = "pattern/"
-		
-		private var downloader:HttpDownloader = new HttpDownloader();
+		public var name:String = "photoshop";
 		
 		public function CreativeSuitePhotoshop()
 		{
-			//application = Photoshop.app;
+			return;
 		}
 		
+		/**
+		 * @public
+		 * Create new document
+		 */
 		public function createDocument(width:int, height:int = 1000):void
 		{
-			documentWidth = width;
-			//document = application.documents.add(String(width)+"px", String(height)+"px", 72, null, NewDocumentMode.RGB, DocumentFill.TRANSPARENT);
+			document = application.documents.add(String(width) + "px", String(height) + "px", 72, null, NewDocumentMode.RGB, DocumentFill.TRANSPARENT);
 		}
 		
-		public function addPattern(baseline:int, gutter:int, moduleWidth:int, moduleHeight:int):void
+		/**
+		 * @public
+		 * Download and add pattern to presets
+		 */
+		public function addPattern (downloadUrl:String):void
 		{
-			this.baseline = baseline;
-			this.gutter = gutter;
-			this.moduleWidth = moduleWidth;
-			this.moduleHeight = moduleHeight;
-			
-			var parametersLine:String = baseline+"-"+moduleWidth+"-"+moduleHeight+"-"+gutter;
-			patternName = "ModularGrid ["+parametersLine+"]";
-			
-			downloader.load(downloadUrl+parametersLine+downloadUrlEnd, localPath+parametersLine+downloadUrlEnd);
-			downloader.addEventListener(HttpDownloader.COMPLETE, loadCompleteHandler);
+			downloader.addEventListener(Event.COMPLETE, addPatternCompleteHandler);
+			downloader.addEventListener(IOErrorEvent.IO_ERROR, addPatternErrorHandler);
+			downloader.load(downloadUrl);
 		}
 		
-		private function applyPattern():void
+		/**
+		 * @private
+		 * Complete to download pattern
+		 */
+		private function addPatternCompleteHandler(event:Event):void
 		{
-			/*
-			var idsetd:Number = application.charIDToTypeID( "setd" );
-			var desc1:ActionDescriptor = new ActionDescriptor();
-			var idnull:Number = application.charIDToTypeID( "null" );
-			var ref1:ActionReference = new ActionReference();
-			var idPrpr:Number = application.charIDToTypeID( "Prpr" );
-			var idPtrn:Number = application.charIDToTypeID( "Ptrn" );
-			ref1.putProperty( idPrpr, idPtrn );
-			var idcapp:Number = application.charIDToTypeID( "capp" );
-			var idOrdn:Number = application.charIDToTypeID( "Ordn" );
-			var idTrgt:Number = application.charIDToTypeID( "Trgt" );
-			ref1.putEnumerated( idcapp, idOrdn, idTrgt );
-			desc1.putReference( idnull, ref1 );
-			var idT:Number = application.charIDToTypeID( "T   " );
-			desc1.putPath( idT, downloader.file ); // file
-			var idAppe:Number = application.charIDToTypeID( "Appe" );
-			desc1.putBoolean( idAppe, true );
-			application.executeAction( idsetd, desc1, DialogModes.NO );
+			loadPatternToPresets();
 			
-			var idMk:Number = application.charIDToTypeID( "Mk  " );
-			var desc5:ActionDescriptor = new ActionDescriptor();
-			//var idnull:Number = application.charIDToTypeID( "null" );
-			var ref3:ActionReference = new ActionReference();
-			var idcontentLayer:Number = application.stringIDToTypeID( "contentLayer" );
-			ref3.putClass( idcontentLayer );
-			desc5.putReference( idnull, ref3 );
-			var idUsng:Number = application.charIDToTypeID( "Usng" );
-			var desc6:ActionDescriptor = new ActionDescriptor();
-			var idType:Number = application.charIDToTypeID( "Type" );
-			var desc7:ActionDescriptor = new ActionDescriptor();
-			//var idPtrn:Number = application.charIDToTypeID( "Ptrn" );
-			var desc8:ActionDescriptor = new ActionDescriptor();
-			var idNm:Number = application.charIDToTypeID( "Nm  " );
-			desc8.putString( idNm, patternName );
-			//var idIdnt:Number = application.charIDToTypeID( "Idnt" );
-			//desc8.putString( idIdnt, "8d050f02-7698-f446-0e64-fa0eb5e9faa6" );
-			//var idPtrn:Number = application.charIDToTypeID( "Ptrn" );
-			desc7.putObject( idPtrn, idPtrn, desc8 );
-			var idpatternLayer:Number = application.stringIDToTypeID( "patternLayer" );
-			desc6.putObject( idType, idpatternLayer, desc7 );
-			//var idcontentLayer:Number = application.stringIDToTypeID( "contentLayer" );
-			desc5.putObject( idUsng, idcontentLayer, desc6 );
-			application.executeAction( idMk, desc5, DialogModes.NO );
-			/*
+			dispatchEvent(event);
 			
-			/*
-			var idDlt:Number = application.charIDToTypeID( "Dlt " );
-			var desc8:ActionDescriptor = new ActionDescriptor();
-			var idnull:Number = application.charIDToTypeID( "null" );
-			var list1:ActionList = new ActionList();
-			var ref2:ActionReference = new ActionReference();
-			var idPtrn:Number = application.charIDToTypeID( "Ptrn" );
-			//ref2.putIndex( idPtrn, 2 );
-			ref2.putName( idPtrn, patternName );
-			list1.putReference( ref2 );
-			desc8.putList( idnull, list1 );
-			application.executeAction( idDlt, desc8, DialogModes.NO );
-			*/
+			downloader.removeEventListener(Event.COMPLETE, addPatternCompleteHandler);
+			downloader.removeEventListener(IOErrorEvent.IO_ERROR, addPatternErrorHandler);
 		}
 		
-		public function createGrid (baseline:int, gutter:int, moduleWidth:int, moduleHeight:int, documentWidth:int):void
+		/**
+		 * @private
+		 * Error download pattern
+		 */
+		private function addPatternErrorHandler(event:IOErrorEvent):void
 		{
-			/*
+			dispatchEvent(event);
+			
+			downloader.removeEventListener(Event.COMPLETE, addPatternCompleteHandler);
+			downloader.removeEventListener(IOErrorEvent.IO_ERROR, addPatternErrorHandler);
+		}
+		
+		public function createGrid (downloadUrl:String, documentWidth:int):void
+		{
 			if (application.documents.length == 0) {
 				createDocument(documentWidth);
 			} else {
 				document = application.activeDocument;
-				documentWidth = parseInt(document.width);
 			}
-			*/
-			addPattern(baseline, gutter, moduleWidth, moduleHeight);
+			
+			downloader.addEventListener(Event.COMPLETE, createGridCompleteHandler);
+			downloader.addEventListener(IOErrorEvent.IO_ERROR, createGridErrorHandler);
+			downloader.load(downloadUrl);
 		}
 		
-		private function loadCompleteHandler(event:Event):void
-		{
-			applyPattern();
+		private function createGridCompleteHandler(event:Event):void{
+			loadPatternToPresets();
+			
+			//Alert.show("name:"+patternName, "Complete", 4, mx.core.Application.application as Sprite);
+			
+			createPatternFillLayer(patternName, "Modular Grid");
+			deletePatternByIndex(patternIndex);
+			
+			dispatchEvent(event);
+			
+			downloader.removeEventListener(Event.COMPLETE, createGridCompleteHandler);
+			downloader.removeEventListener(IOErrorEvent.IO_ERROR, createGridErrorHandler);
 		}
+		
+		private function createGridErrorHandler(event:IOErrorEvent):void
+		{
+			dispatchEvent(event);
+			
+			downloader.removeEventListener(Event.COMPLETE, createGridCompleteHandler);
+			downloader.removeEventListener(IOErrorEvent.IO_ERROR, createGridErrorHandler);
+		}
+		
+		private function cTID(s:String):Number { return application.charIDToTypeID(s); };
+		private function sTID(s:String):Number { return application.stringIDToTypeID(s); };
+		
+		private function loadPatternToPresets():void{
+			var desc:ActionDescriptor = new ActionDescriptor();
+			var ref:ActionReference = new ActionReference();
+			ref.putProperty( cTID("Prpr"), cTID("Ptrn") );
+			ref.putEnumerated( cTID("capp"), cTID("Ordn"), cTID("Trgt") );
+			desc.putReference( cTID("null"), ref );
+			desc.putPath( cTID("T   "), downloader.file );
+			desc.putBoolean( cTID("Appe"), true );
+			application.executeAction( cTID("setd"), desc, DialogModes.NO );
+			
+
+			var ref1:ActionReference = new ActionReference();
+			ref1.putEnumerated( cTID("capp"), cTID("Ordn"), cTID("Trgt"));
+			
+			var manager:ActionList = application.executeActionGet(ref1).getList(sTID("presetManager"));
+			var patterns:Number = cTID("PttR");
+			
+			for (var i:int = 0; i < manager.count; i++) {
+				if (manager.getObjectType(i) == patterns) {
+					break;
+				}
+			}
+			
+			var patternList:ActionList = manager.getObjectValue(i).getList(cTID("Nm  "));
+			
+			patternIndex = patternList.count;
+			patternName  = patternList.getString(patternIndex - 1);
+		}
+		
+		/**
+		 * @private
+		 * Create content layer with pattern fill
+		 */
+		private function createPatternFillLayer(patternName:String, layerName:String):void
+		{
+			var desc:ActionDescriptor = new ActionDescriptor();
+				var layerRef:ActionReference = new ActionReference();
+				layerRef.putClass( sTID("contentLayer") );
+			desc.putReference( cTID("null"), layerRef );
+				var desc1:ActionDescriptor = new ActionDescriptor();
+				desc1.putString( cTID("Nm  "), layerName ); // Layer Name
+				desc1.putEnumerated( cTID("Clr "), cTID("Clr "), cTID("Rd  ") );
+					var desc2:ActionDescriptor = new ActionDescriptor();
+						var desc3:ActionDescriptor = new ActionDescriptor();
+						desc3.putString( cTID("Nm  "), patternName ); // Pattern Name
+					desc2.putObject( cTID("Ptrn"), cTID("Ptrn"), desc3 );
+				desc1.putObject( cTID("Type"), sTID("patternLayer"), desc2 );
+			desc.putObject( cTID("Usng"), sTID("contentLayer"), desc1 );
+			application.executeAction( cTID("Mk  "), desc, DialogModes.NO );
+		}
+		
+		/**
+		 * @private
+		 * Delete pattern by index from preset manager
+		 */
+		private function deletePatternByIndex(patternIndex:int):void
+		{
+			var desc:ActionDescriptor = new ActionDescriptor();
+				var ref:ActionReference = new ActionReference();
+				ref.putIndex( cTID("Ptrn"), patternIndex );
+			desc.putReference( cTID("null"), ref );
+			application.executeAction( cTID("Dlt "), desc, DialogModes.NO );
+		}
+		
+		
+		
+
 		/*
 		private function makeGuides():void
 		{

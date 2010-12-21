@@ -45,7 +45,7 @@ package controls
 	 *
 	 *  @eventType mx.events.NumericSliderEvent.CHANGE
 	 */
-	[Event(name="change", type="mx.events.NumericSliderEvent")]
+	[Event(name="change", type="events.NumericSliderEvent")]
 	
 	/**
 	 *  Dispatched when the <code>data</code> property changes.
@@ -911,7 +911,7 @@ package controls
 				inputField.addEventListener(Event.CHANGE, inputField_changeHandler);
 				inputField.addEventListener(FocusEvent.FOCUS_IN, inputField_focusInHandler);
 				inputField.addEventListener(FocusEvent.FOCUS_OUT, inputField_focusOutHandler);
-				inputField.addEventListener(KeyboardEvent.KEY_DOWN, inputField_keyDownHandler);
+				inputField.addEventListener(KeyboardEvent.KEY_DOWN, inputField_keyDownHandler, false);
 				
 				inputField.addEventListener(MouseEvent.MOUSE_OVER, inputField_mouseOverHandler);
 				inputField.addEventListener(MouseEvent.MOUSE_OUT, inputField_mouseOutHandler);
@@ -1138,11 +1138,11 @@ package controls
 		{
 			
 			var v:Number = checkValidValue(value);
+			inputField.text = (_particle != "") ? v.toString() + " " + _particle : v.toString();
 			if (v == lastValue)
 				return;
 			
 			lastValue = _value = v;
-			inputField.text = (_particle != "") ? v.toString() + " " + _particle : v.toString();
 			
 			if (sendEvent)
 			{
@@ -1255,6 +1255,8 @@ package controls
 		 */
 		private function inputField_keyDownHandler(event:KeyboardEvent):void
 		{
+			event.stopImmediatePropagation();
+			
 			var tmpV:Number;
 			
 			switch (event.keyCode)
@@ -1262,52 +1264,51 @@ package controls
 				case Keyboard.DOWN:
 				{
 					tmpV = _value - stepSize;
-					setValue(tmpV, true);
 					break;
 				}
 					
 				case Keyboard.UP:
 				{
 					tmpV = stepSize + _value;
-					setValue(tmpV, true);
 					break;
 				}
 					
 				case Keyboard.HOME:
 				{
-					inputField.text = minimum.toString();
-					setValue(minimum, true);
+					//inputField.text = minimum.toString();
+					tmpV = minimum;
 					break;
 				}
 					
 				case Keyboard.END:
 				{
-					inputField.text = maximum.toString();
-					setValue(maximum, true);
+					//inputField.text = maximum.toString();
+					tmpV = maximum;
 					break;
 				}
-					
+				/*
 				case Keyboard.ENTER:
 				case Keyboard.TAB:
 				{
-					var inputValue:Number = Number(inputField.text);
+					tmpV = ParseInt(inputField.text);
 					if (inputValue != lastValue &&
 						(Math.abs(inputValue - lastValue) >= 0.000001 ||
 							isNaN(inputValue)))
 					{
-						var newValue:Number = checkValidValue(Number(inputField.text));
-						inputField.text = newValue.toString();
-						setValue(newValue, true);
+						var newValue:Number = checkValidValue(inputValue);
+						//inputField.text = newValue.toString();
 					}
 					
 					// Prevent the defaultButton from firing
-					event.stopImmediatePropagation();
 					break;
 				}
+				*/
 			}
 			
+			setValue(tmpV, true);
+			
 			// Act as a proxy because the TextInput stops propogation
-			dispatchEvent(event);
+			//dispatchEvent(event);
 		}
 		
 		/**

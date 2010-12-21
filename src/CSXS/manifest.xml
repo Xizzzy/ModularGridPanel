@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ExtensionManifest Version="2.0" ExtensionBundleId="ModularGrid" ExtensionBundleVersion="0.3.0.20100901" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <Author>Egor Bolshakov [Xizzzy]</Author>
-  <Contact>mailto:xizzzy@gmail.com</Contact>
+  <Contact>mailto:love@modulargrid.org</Contact>
   <ExtensionList>
     <Extension Id="ModularGridPanel" Version="0.3.0"/>
   </ExtensionList>
@@ -11,8 +11,7 @@
       <Host Name="PHXS" Version="12.0"/>
     </HostList>
     <LocaleList>
-      <Locale Code="en_US" />
-      <Locale Code="ru_RU" />
+      <Locale Code="All" />
     </LocaleList>
     <RequiredRuntimeList>
       <RequiredRuntime Name="CSXS" Version="2.0"/>
@@ -45,8 +44,8 @@
             </MinSize>
           </Geometry>
           <Icons>
-            <Icon Type="Normal">./extension_icon_n.png</Icon>
-            <Icon Type="RollOver">./extension_icon_r.png</Icon>
+            <Icon Type="Normal">./icon_normal.png</Icon>
+            <Icon Type="RollOver">./icon_rollover.png</Icon>
           </Icons>
         </UI>
       </DispatchInfo>
