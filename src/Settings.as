@@ -1,25 +1,32 @@
 package
 {
+
 	public class Settings
 	{
-		/*
+		
+		/**
 		 * Web-site url
 		 */
-		public static var siteUrl:String = "http://grid.lh/";
+		public static const SITE_URL:String="http://modulargrid.org/";
 		
-		/*
+		/**
 		 * Pattern path
 		 */
-		public static var patternPath:String = "patterns/";
+		public static const PATTERNS_PATH:String="patterns/";
+
+		/**
+		 * Page
+		 */
+		public static const PAGE:String="#panel";
 		
-		/*
-		* Version
-		*/
-		public static var version:String = "0.3 pre";
-		
-		/*
-		* UserAgent
-		*/
-		public static var userAgent:String = "Modular Grid Panel 0.3 pre";
+		/**
+		 * Version
+		 */
+		public static const VERSION:String="0.3";
+
+		/**
+		 * UserAgent
+		 */
+		public static const USER_AGENT:String="Modular Grid Pattern "+VERSION;
 	}
 }

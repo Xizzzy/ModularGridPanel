@@ -3,13 +3,9 @@ package hosts
 	import com.adobe.csawlib.photoshop.Photoshop;
 	import com.adobe.photoshop.*;
 	
-	//import flash.display.Sprite;
 	import flash.events.Event;
 	import flash.events.EventDispatcher;
 	import flash.events.IOErrorEvent;
-	
-	//import mx.controls.Alert;
-	//import mx.core.Application;
 	
 	import utils.HttpDownloader;
 	
@@ -40,7 +36,7 @@ package hosts
 		 * @private
 		 * downloader
 		 */
-		public var downloader:HttpDownloader = new HttpDownloader();
+		private var downloader:HttpDownloader = new HttpDownloader();
 		
 		public var name:String = "photoshop";
 		
@@ -53,8 +49,9 @@ package hosts
 		 * @public
 		 * Create new document
 		 */
-		public function createDocument(width:int, height:int = 1000):void
+		public function createDocument(width:int):void
 		{
+			var height:int = Math.round(width * 1.618);
 			document = application.documents.add(String(width) + "px", String(height) + "px", 72, null, NewDocumentMode.RGB, DocumentFill.TRANSPARENT);
 		}
 		

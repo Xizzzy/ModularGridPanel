@@ -46,71 +46,132 @@ package controls
 	import flash.display.Sprite;
 	import flash.events.TimerEvent;
 	import flash.utils.Timer;
-	
 	import mx.controls.Label;
 	import mx.core.UIComponent;
-	
-	public class Throbber extends UIComponent {
-		// *** Config
-		protected static const TIMER_INTERVAL:Number = (1000.0/24);
-		protected static const DEGREES_PER_TICK:int = 110;
-		protected static const BALL_COUNT:int = 3;
-		protected static const BALL_RADIUS_SMALL:Number = 2.6;
+
+	public class Throbber extends UIComponent
+	{
+		/**
+		 * 
+		 * @default 
+		 */
+		protected static const BALL_COLOR:int=0x5f5f5f;
+		/**
+		 * 
+		 * @default 
+		 */
+		protected static const BALL_COUNT:int=3;
+		/**
+		 * 
+		 * @default 
+		 */
+		protected static const BALL_RADIUS_SMALL:Number=2.6;
 		//protected static const BALL_RADIUS_LARGE:Number = 3.5;
-		protected static const CIRCLE_RADIUS:int = 4;
-		protected static const BALL_COLOR:int = 0x5f5f5f; 
-		// *** Instance variables
-		protected var timer :Timer;
-		protected var sprite:Sprite;
-		// *** Constructor
-		public function Throbber(){
-			this.timer = new Timer(TIMER_INTERVAL);
+		/**
+		 * 
+		 * @default 
+		 */
+		protected static const CIRCLE_RADIUS:int=4;
+		/**
+		 * 
+		 * @default 
+		 */
+		protected static const DEGREES_PER_TICK:int=110;
+		/**
+		 * 
+		 * @default 
+		 */
+		protected static const TIMER_INTERVAL:Number=(1000.0 / 24);
+
+		/**
+		 * Constructor
+		 */
+		public function Throbber()
+		{
+			this.timer=new Timer(TIMER_INTERVAL);
 			this.timer.addEventListener(TimerEvent.TIMER, this.tick, false, 0, true);
 			this.draw();
 			//this.play();
 		}
+
+		/**
+		 * 
+		 * @default 
+		 */
+		protected var sprite:Sprite;
+		// *** Instance variables
+		/**
+		 * 
+		 * @default 
+		 */
+		protected var timer:Timer;
+
 		// *** Getters and setters
-		override public function get measuredHeight():Number{
+		override public function get measuredHeight():Number
+		{
 			//return 2 * (CIRCLE_RADIUS + BALL_RADIUS_LARGE);
 			return 2 * (CIRCLE_RADIUS + BALL_RADIUS_SMALL);
 		}
-		override public function get measuredWidth():Number{
+
+		override public function get measuredWidth():Number
+		{
 			return height;
 		}
-		// *** Instance methods
-		// Draw myself. The Sprite child is a hack because I couldn't get
-		// Matrix.translate() to work, and I need to rotate around the center of
-		// the object, not the upper left corner.
-		protected function draw() :void{
+
+		/**
+		 * Play
+		 */
+		public function play():void
+		{
+			this.timer.start();
+		}
+
+		/**
+		 * Stop
+		 */
+		public function stop():void
+		{
+			this.timer.stop();
+		}
+
+		/**
+		 * Instance methods
+		 * Draw myself. The Sprite child is a hack because I couldn't get
+		 * Matrix.translate() to work, and I need to rotate around the center of
+		 * the object, not the upper left corner.
+		 */
+		protected function draw():void
+		{
 			var i:int;
 			var x:Number;
 			var y:Number;
 			var r:Number;
 			var gr:Graphics;
-			this.sprite = new Sprite();
+			this.sprite=new Sprite();
 			//this.sprite.x = CIRCLE_RADIUS + BALL_RADIUS_LARGE;
-			this.sprite.x = CIRCLE_RADIUS + BALL_RADIUS_SMALL;
-			this.sprite.y = this.sprite.x;
+			this.sprite.x=CIRCLE_RADIUS + BALL_RADIUS_SMALL;
+			this.sprite.y=this.sprite.x;
 			this.addChild(this.sprite);
-			gr = this.sprite.graphics;
+			gr=this.sprite.graphics;
 			gr.beginFill(BALL_COLOR);
 			//gr.drawCircle(CIRCLE_RADIUS, 0, BALL_RADIUS_LARGE);
-			
-			for (i = 0; i < BALL_COUNT; i++) {
-				r = i * (2 * Math.PI / BALL_COUNT);
-				x = Math.cos(r) * CIRCLE_RADIUS;
-				y = Math.sin(r) * CIRCLE_RADIUS;
+
+			for (i=0; i < BALL_COUNT; i++)
+			{
+				r=i * (2 * Math.PI / BALL_COUNT);
+				x=Math.cos(r) * CIRCLE_RADIUS;
+				y=Math.sin(r) * CIRCLE_RADIUS;
 				gr.drawCircle(x, y, BALL_RADIUS_SMALL);
 			}
 		}
-		public function play():void{
-			this.timer.start();
-		}
-		public function stop():void{
-			this.timer.stop();
-		}
-		protected function tick(e:TimerEvent):void{
-			this.sprite.rotation += DEGREES_PER_TICK;
+
+		/**
+		 * Tick
+		 * @param e
+		 */
+		protected function tick(e:TimerEvent):void
+		{
+			this.sprite.rotation-=DEGREES_PER_TICK;
 		}
 	}
 }

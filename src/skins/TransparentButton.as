@@ -1,15 +1,15 @@
-package assets.skins
+package skins
 {
 	import mx.skins.ProgrammaticSkin;
-	
+
 	public class TransparentButton extends ProgrammaticSkin
 	{
 		public function TransparentButton()
 		{
 			super();
 		}
-		
-		override protected function updateDisplayList(unscaledWidth:Number, unscaledHeight:Number):void 
+
+		override protected function updateDisplayList(unscaledWidth:Number, unscaledHeight:Number):void
 		{
 			//graphics.lineStyle(1, 0x0066FF);
 			//graphics.beginFill(0x00FF00, 0.50);
