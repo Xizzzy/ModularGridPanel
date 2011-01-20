@@ -13,11 +13,15 @@ package utils
 	import flash.net.URLRequestMethod;
 	import flash.utils.ByteArray;
 	import flash.utils.CompressionAlgorithm;
-
+	
 	import utils.gzip.GZIPEncoder;
 	import utils.gzip.GZIPFile;
 
-	public class HttpDownloader extends EventDispatcher
+	import flash.display.Sprite;
+	import mx.controls.Alert;
+	import mx.core.Application;
+	
+	public class Downloader extends EventDispatcher
 	{
 		private var fileStream:FileStream=new FileStream();
 		private var urlLoader:URLLoader=new URLLoader();
@@ -32,7 +36,7 @@ package utils
 		/**
 		 * Constructor
 		 */
-		public function HttpDownloader()
+		public function Downloader()
 		{
 			return;
 		}
@@ -69,6 +73,8 @@ package utils
 				request.cacheResponse=false;
 
 
+				fileStream.addEventListener(IOErrorEvent.IO_ERROR, ioError);
+				
 				urlLoader.dataFormat=URLLoaderDataFormat.BINARY;
 				urlLoader.addEventListener(Event.COMPLETE, downloadComplete);
 				urlLoader.addEventListener(IOErrorEvent.IO_ERROR, ioError);
@@ -104,7 +110,8 @@ package utils
 			fileStream.open(_file, FileMode.WRITE);
 			fileStream.writeBytes(uncompressedData, 0, uncompressedData.length);
 			fileStream.close();
-
+			
+			Alert.show("uncompressedData:"+uncompressedData.length+"\r\nwriteTo:"+_file.nativePath, "Info", 4, mx.core.Application.application as Sprite);
 			dispatchEvent(event);
 		}
 
@@ -115,7 +122,8 @@ package utils
 		private function ioError(event:IOErrorEvent):void
 		{
 			dispatchEvent(event);
-
+			
+			fileStream.removeEventListener(IOErrorEvent.IO_ERROR, ioError);
 			urlLoader.removeEventListener(Event.COMPLETE, downloadComplete);
 			urlLoader.removeEventListener(IOErrorEvent.IO_ERROR, ioError);
 		}

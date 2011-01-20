@@ -22,7 +22,7 @@ package
 		/**
 		 * Version
 		 */
-		public static const VERSION:String="0.3";
+		public static const VERSION:String="0.3.1";
 
 		/**
 		 * UserAgent

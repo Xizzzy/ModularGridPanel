@@ -3,13 +3,16 @@ package hosts
 	import com.adobe.csawlib.photoshop.Photoshop;
 	import com.adobe.photoshop.*;
 	
-	import flash.events.Event;
-	import flash.events.EventDispatcher;
-	import flash.events.IOErrorEvent;
+	//import flash.display.Sprite;
+	//import flash.events.Event;
+	//import flash.events.EventDispatcher;
+	//import flash.events.IOErrorEvent;
+	import flash.filesystem.File;
 	
-	import utils.HttpDownloader;
+	//import mx.controls.Alert;
+	//import mx.core.Application;
 	
-	public class CreativeSuitePhotoshop extends EventDispatcher
+	public class CreativeSuitePhotoshop
 	{
 		/**
 		 * @private
@@ -27,16 +30,10 @@ package hosts
 		 * @private
 		 * patterns
 		 */
-		//private var patternList:ActionList;
+		private var manager:ActionList;
 		
 		private var patternIndex:Number;
 		private var patternName:String;
-		
-		/**
-		 * @private
-		 * downloader
-		 */
-		private var downloader:HttpDownloader = new HttpDownloader();
 		
 		public var name:String = "photoshop";
 		
@@ -59,40 +56,13 @@ package hosts
 		 * @public
 		 * Download and add pattern to presets
 		 */
-		public function addPattern (downloadUrl:String):void
+		public function addPattern (file:File):void
 		{
-			downloader.addEventListener(Event.COMPLETE, addPatternCompleteHandler);
-			downloader.addEventListener(IOErrorEvent.IO_ERROR, addPatternErrorHandler);
-			downloader.load(downloadUrl);
+			loadPatterns(file);
+			getLastPatternInfo();
 		}
 		
-		/**
-		 * @private
-		 * Complete to download pattern
-		 */
-		private function addPatternCompleteHandler(event:Event):void
-		{
-			loadPatternToPresets();
-			
-			dispatchEvent(event);
-			
-			downloader.removeEventListener(Event.COMPLETE, addPatternCompleteHandler);
-			downloader.removeEventListener(IOErrorEvent.IO_ERROR, addPatternErrorHandler);
-		}
-		
-		/**
-		 * @private
-		 * Error download pattern
-		 */
-		private function addPatternErrorHandler(event:IOErrorEvent):void
-		{
-			dispatchEvent(event);
-			
-			downloader.removeEventListener(Event.COMPLETE, addPatternCompleteHandler);
-			downloader.removeEventListener(IOErrorEvent.IO_ERROR, addPatternErrorHandler);
-		}
-		
-		public function createGrid (downloadUrl:String, documentWidth:int):void
+		public function createGrid (file:File, documentWidth:int):void
 		{
 			if (application.documents.length == 0) {
 				createDocument(documentWidth);
@@ -100,55 +70,53 @@ package hosts
 				document = application.activeDocument;
 			}
 			
-			downloader.addEventListener(Event.COMPLETE, createGridCompleteHandler);
-			downloader.addEventListener(IOErrorEvent.IO_ERROR, createGridErrorHandler);
-			downloader.load(downloadUrl);
-		}
-		
-		private function createGridCompleteHandler(event:Event):void{
-			loadPatternToPresets();
+			loadPatterns(file);
+			getLastPatternInfo();
+			//loadPatternToPresets();
 			
 			//Alert.show("name:"+patternName, "Complete", 4, mx.core.Application.application as Sprite);
 			
 			createPatternFillLayer(patternName, "Modular Grid");
 			deletePatternByIndex(patternIndex);
-			
-			dispatchEvent(event);
-			
-			downloader.removeEventListener(Event.COMPLETE, createGridCompleteHandler);
-			downloader.removeEventListener(IOErrorEvent.IO_ERROR, createGridErrorHandler);
-		}
-		
-		private function createGridErrorHandler(event:IOErrorEvent):void
-		{
-			dispatchEvent(event);
-			
-			downloader.removeEventListener(Event.COMPLETE, createGridCompleteHandler);
-			downloader.removeEventListener(IOErrorEvent.IO_ERROR, createGridErrorHandler);
 		}
 		
 		private function cTID(s:String):Number { return application.charIDToTypeID(s); };
 		private function sTID(s:String):Number { return application.stringIDToTypeID(s); };
 		
-		private function loadPatternToPresets():void{
+		private function getPresetsManager():ActionList
+		{
+			var ref1:ActionReference = new ActionReference();
+			ref1.putEnumerated( cTID("capp"), cTID("Ordn"), cTID("Trgt"));
+			var descStream:String = application.executeActionGet(ref1).toStream();
+			
+			var desc:ActionDescriptor = new ActionDescriptor();
+			desc.fromStream(descStream);
+			
+			manager = desc.getList(sTID("presetManager"));
+			
+			return manager;
+		}
+		
+		private function loadPatterns(file:File):void
+		{
 			var desc:ActionDescriptor = new ActionDescriptor();
 			var ref:ActionReference = new ActionReference();
 			ref.putProperty( cTID("Prpr"), cTID("Ptrn") );
 			ref.putEnumerated( cTID("capp"), cTID("Ordn"), cTID("Trgt") );
 			desc.putReference( cTID("null"), ref );
-			desc.putPath( cTID("T   "), downloader.file );
+			desc.putPath( cTID("T   "), file );
 			desc.putBoolean( cTID("Appe"), true );
 			application.executeAction( cTID("setd"), desc, DialogModes.NO );
-			
-
-			var ref1:ActionReference = new ActionReference();
-			ref1.putEnumerated( cTID("capp"), cTID("Ordn"), cTID("Trgt"));
-			
-			var manager:ActionList = application.executeActionGet(ref1).getList(sTID("presetManager"));
+		}
+		
+		private function getLastPatternInfo():void
+		{
 			var patterns:Number = cTID("PttR");
+			var mgr:ActionList = getPresetsManager();
+			var max:int = mgr.count;
 			
-			for (var i:int = 0; i < manager.count; i++) {
-				if (manager.getObjectType(i) == patterns) {
+			for (var i:int = 0; i < max; i++) {
+				if (mgr.getObjectType(i) == patterns) {
 					break;
 				}
 			}

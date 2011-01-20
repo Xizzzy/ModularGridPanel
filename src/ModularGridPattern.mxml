@@ -21,26 +21,27 @@
 			import com.adobe.csxs.events.CSXSEvent;
 			import com.adobe.csxs.events.MenuClickEvent;
 			import com.adobe.csxs.types.*;
-
+			
 			import events.NumericSliderEvent;
-			import flash.events.Event;
-			import flash.events.IOErrorEvent;
-
+			
 			import flash.display.Bitmap;
 			import flash.display.BitmapData;
 			import flash.display.Graphics;
 			import flash.display.Sprite;
+			import flash.events.Event;
+			import flash.events.IOErrorEvent;
 			import flash.geom.Rectangle;
-
+			
 			import hosts.CreativeSuitePhotoshop;
-
+			
 			import mx.containers.Canvas;
 			import mx.controls.Alert;
 			import mx.controls.ToolTip;
 			import mx.events.ToolTipEvent;
 			import mx.managers.ToolTipManager;
-
 			import mx.resources.ResourceManager;
+			
+			import utils.Downloader;
 
 			/**
 			 * @private
@@ -66,6 +67,12 @@
 			 */
 			private var host:CreativeSuitePhotoshop=new CreativeSuitePhotoshop();
 
+			/**
+			 * @private
+			 * downloader
+			 */
+			private var downloader:Downloader = new Downloader();
+			
 			private var tip:ToolTip;
 
 			/**
@@ -187,72 +194,104 @@
 				drawingCanvas.graphics.endFill();
 			}
 
-			/**
-			 * @private
-			 * execute host command
-			 */
-			private function executeHost(command:String):void
+			private function actionStart():void
 			{
-				var downloadUrl:String=Settings.SITE_URL + Settings.PATTERNS_PATH + conditions["baseline"] + "-" + conditions["gutter"] + "-" + conditions["moduleWidth"] + "-" + conditions["moduleHeight"] + "-" + host.name + ".pat";
-
-				host.addEventListener(IOErrorEvent.IO_ERROR, hostErrorHandler);
-				host.addEventListener(Event.COMPLETE, hostCompleteHandler);
-
-				switch (command)
-				{
-					case HOSTAPP.createDocument:
-						host.createDocument(conditions["documentWidth"]);
-						break;
-					case HOSTAPP.addPattern:
-						throbber.play();
-						createGridButton.enabled=false;
-						createDocumentButton.enabled=false;
-						addPatternButton.enabled=false;
-						host.addPattern(downloadUrl);
-						break;
-					case HOSTAPP.createGrid:
-					default:
-						throbber.play();
-						createGridButton.enabled=false;
-						createDocumentButton.enabled=false;
-						addPatternButton.enabled=false;
-						host.createGrid(downloadUrl, conditions["documentWidth"]);
-						break;
-				}
+				createGridButton.enabled=false;
+				createDocumentButton.enabled=false;
+				addPatternButton.enabled=false;
+				
+				throbber.play();
 			}
-
-			/**
-			 * @private
-			 * host complete handler
-			 */
-			private function hostCompleteHandler(event:Event):void
+			
+			private function actionStop():void
 			{
-				//Alert.show("All operations is done.", "Complete!", 4, parent as Sprite);
-
-				throbber.stop();
 				createGridButton.enabled=true;
 				createDocumentButton.enabled=true;
 				addPatternButton.enabled=true;
-
-				host.removeEventListener(IOErrorEvent.IO_ERROR, hostErrorHandler);
-				host.removeEventListener(Event.COMPLETE, hostCompleteHandler);
+				
+				throbber.stop();
+			}
+			
+			private function getPatternUrl():String
+			{
+				var patternUrl:String=Settings.SITE_URL + Settings.PATTERNS_PATH + conditions["baseline"] + "-" + conditions["gutter"] + "-" + conditions["moduleWidth"] + "-" + conditions["moduleHeight"] + "-" + host.name + ".pat";
+				return patternUrl;
+			}
+			
+			/**
+			 * @private
+			 * create grid start
+			 */
+			private function createGrid():void
+			{
+				actionStart();
+				var patternUrl:String = getPatternUrl();
+				
+				downloader.addEventListener(IOErrorEvent.IO_ERROR, createGridErrorHandler);
+				downloader.addEventListener(Event.COMPLETE, createGridCompleteHandler);
+				downloader.load(patternUrl);
 			}
 
 			/**
 			 * @private
-			 * host error handler
+			 * create grid error handler
 			 */
-			private function hostErrorHandler(event:IOErrorEvent):void
+			private function createGridErrorHandler(event:IOErrorEvent):void
 			{
 				Alert.show(event.text, resourceManager.getString('messages', 'ioerror_title'), 4, parent as Sprite);
-
-				throbber.stop();
-				createGridButton.enabled=true;
-				createDocumentButton.enabled=true;
-				addPatternButton.enabled=true;
-
-				host.removeEventListener(IOErrorEvent.IO_ERROR, hostErrorHandler);
-				host.removeEventListener(Event.COMPLETE, hostCompleteHandler);
+				actionStop();
+				downloader.removeEventListener(IOErrorEvent.IO_ERROR, createGridErrorHandler);
+				downloader.removeEventListener(Event.COMPLETE, createGridCompleteHandler);
+			}
+			
+			/**
+			 * @private
+			 * create grid complete handler
+			 */
+			private function createGridCompleteHandler(event:Event):void
+			{
+				actionStop();
+				downloader.removeEventListener(IOErrorEvent.IO_ERROR, createGridErrorHandler);
+				downloader.removeEventListener(Event.COMPLETE, createGridCompleteHandler);
+				host.createGrid(downloader.file, conditions["documentWidth"]);
+			}
+			
+			/**
+			 * @private
+			 * add pattern start
+			 */
+			private function addPattern():void
+			{
+				actionStart();
+				var patternUrl:String = getPatternUrl();
+				
+				downloader.addEventListener(IOErrorEvent.IO_ERROR, addPatternErrorHandler);
+				downloader.addEventListener(Event.COMPLETE, addPatternCompleteHandler);
+				downloader.load(patternUrl);
+			}
+			
+			/**
+			 * @private
+			 * add pattern error handler
+			 */
+			private function addPatternErrorHandler(event:IOErrorEvent):void
+			{
+				Alert.show(event.text, resourceManager.getString('messages', 'ioerror_title'), 4, parent as Sprite);
+				actionStop();
+				downloader.removeEventListener(IOErrorEvent.IO_ERROR, addPatternErrorHandler);
+				downloader.removeEventListener(Event.COMPLETE, addPatternCompleteHandler);
+			}
+			
+			/**
+			 * @private
+			 * add pattern complete handler
+			 */
+			private function addPatternCompleteHandler(event:Event):void
+			{
+				actionStop();
+				downloader.removeEventListener(IOErrorEvent.IO_ERROR, addPatternErrorHandler);
+				downloader.removeEventListener(Event.COMPLETE, addPatternCompleteHandler);
+				host.addPattern(downloader.file);
 			}
 
 			/**
@@ -424,7 +463,7 @@
 	<mx:Button x="4"
 			   y="378"
 			   width="210"
-			   click="executeHost(HOSTAPP.createGrid);"
+			   click="{createGrid()}"
 			   id="createGridButton"
 			   label="{resourceManager.getString('messages','create_grid')}"
 			   tabIndex="7"/>
@@ -437,14 +476,14 @@
 	<mx:Button x="223"
 			   y="378"
 			   width="26"
-			   click="executeHost(HOSTAPP.createDocument);"
+			   click="{host.createDocument(conditions['documentWidth'])}"
 			   id="createDocumentButton"
 			   styleName="createdocument"
 			   toolTip="{resourceManager.getString('messages','create_document_tooltip')}"/>
 	<mx:Button x="252"
 			   y="378"
 			   width="26"
-			   click="executeHost(HOSTAPP.addPattern);"
+			   click="{addPattern()}"
 			   id="addPatternButton"
 			   styleName="addpattern"
 			   toolTip="{resourceManager.getString('messages','add_pattern_tooltip')}"/>
