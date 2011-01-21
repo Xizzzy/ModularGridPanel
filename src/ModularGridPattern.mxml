@@ -227,7 +227,8 @@
 				actionStart();
 				var patternUrl:String = getPatternUrl();
 				
-				downloader.addEventListener(IOErrorEvent.IO_ERROR, createGridErrorHandler);
+				downloader.addEventListener(IOErrorEvent.IO_ERROR, createGridIOErrorHandler);
+				downloader.addEventListener(SecurityErrorEvent.SECURITY_ERROR, createGridSecurityErrorHandler);
 				downloader.addEventListener(Event.COMPLETE, createGridCompleteHandler);
 				downloader.load(patternUrl);
 			}
@@ -236,11 +237,25 @@
 			 * @private
 			 * create grid error handler
 			 */
-			private function createGridErrorHandler(event:IOErrorEvent):void
+			private function createGridIOErrorHandler(event:IOErrorEvent):void
 			{
 				Alert.show(event.text, resourceManager.getString('messages', 'ioerror_title'), 4, parent as Sprite);
 				actionStop();
-				downloader.removeEventListener(IOErrorEvent.IO_ERROR, createGridErrorHandler);
+				downloader.removeEventListener(IOErrorEvent.IO_ERROR, createGridIOErrorHandler);
+				downloader.removeEventListener(SecurityErrorEvent.SECURITY_ERROR, createGridSecurityErrorHandler);
+				downloader.removeEventListener(Event.COMPLETE, createGridCompleteHandler);
+			}
+			
+			/**
+			 * @private
+			 * create grid error handler
+			 */
+			private function createGridSecurityErrorHandler(event:SecurityErrorEvent):void
+			{
+				Alert.show(event.text, resourceManager.getString('messages', 'securityerror_title'), 4, parent as Sprite);
+				actionStop();
+				downloader.removeEventListener(IOErrorEvent.IO_ERROR, createGridIOErrorHandler);
+				downloader.removeEventListener(SecurityErrorEvent.SECURITY_ERROR, createGridSecurityErrorHandler);
 				downloader.removeEventListener(Event.COMPLETE, createGridCompleteHandler);
 			}
 			
@@ -251,7 +266,8 @@
 			private function createGridCompleteHandler(event:Event):void
 			{
 				actionStop();
-				downloader.removeEventListener(IOErrorEvent.IO_ERROR, createGridErrorHandler);
+				downloader.removeEventListener(IOErrorEvent.IO_ERROR, createGridIOErrorHandler);
+				downloader.removeEventListener(SecurityErrorEvent.SECURITY_ERROR, createGridSecurityErrorHandler);
 				downloader.removeEventListener(Event.COMPLETE, createGridCompleteHandler);
 				host.createGrid(downloader.file, conditions["documentWidth"]);
 			}
@@ -265,7 +281,8 @@
 				actionStart();
 				var patternUrl:String = getPatternUrl();
 				
-				downloader.addEventListener(IOErrorEvent.IO_ERROR, addPatternErrorHandler);
+				downloader.addEventListener(IOErrorEvent.IO_ERROR, addPatternIOErrorHandler);
+				downloader.addEventListener(SecurityErrorEvent.SECURITY_ERROR, createGridSecurityErrorHandler);
 				downloader.addEventListener(Event.COMPLETE, addPatternCompleteHandler);
 				downloader.load(patternUrl);
 			}
@@ -274,11 +291,25 @@
 			 * @private
 			 * add pattern error handler
 			 */
-			private function addPatternErrorHandler(event:IOErrorEvent):void
+			private function addPatternIOErrorHandler(event:IOErrorEvent):void
 			{
 				Alert.show(event.text, resourceManager.getString('messages', 'ioerror_title'), 4, parent as Sprite);
 				actionStop();
-				downloader.removeEventListener(IOErrorEvent.IO_ERROR, addPatternErrorHandler);
+				downloader.removeEventListener(IOErrorEvent.IO_ERROR, addPatternIOErrorHandler);
+				downloader.removeEventListener(SecurityErrorEvent.SECURITY_ERROR, createGridSecurityErrorHandler);
+				downloader.removeEventListener(Event.COMPLETE, addPatternCompleteHandler);
+			}
+			
+			/**
+			 * @private
+			 * add pattern error handler
+			 */
+			private function addPatternSecurityErrorHandler(event:SecurityErrorEvent):void
+			{
+				Alert.show(event.text, resourceManager.getString('messages', 'securityerror_title'), 4, parent as Sprite);
+				actionStop();
+				downloader.removeEventListener(IOErrorEvent.IO_ERROR, addPatternIOErrorHandler);
+				downloader.removeEventListener(SecurityErrorEvent.SECURITY_ERROR, createGridSecurityErrorHandler);
 				downloader.removeEventListener(Event.COMPLETE, addPatternCompleteHandler);
 			}
 			
@@ -289,11 +320,17 @@
 			private function addPatternCompleteHandler(event:Event):void
 			{
 				actionStop();
-				downloader.removeEventListener(IOErrorEvent.IO_ERROR, addPatternErrorHandler);
+				downloader.removeEventListener(IOErrorEvent.IO_ERROR, addPatternIOErrorHandler);
+				downloader.removeEventListener(SecurityErrorEvent.SECURITY_ERROR, createGridSecurityErrorHandler);
 				downloader.removeEventListener(Event.COMPLETE, addPatternCompleteHandler);
 				host.addPattern(downloader.file);
 			}
 
+			private function addListeners():void
+			{
+				
+			}
+			
 			/**
 			 * @private
 			 * Store changes and draw grid
