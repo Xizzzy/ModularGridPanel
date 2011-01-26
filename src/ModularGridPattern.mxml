@@ -325,11 +325,6 @@
 				downloader.removeEventListener(Event.COMPLETE, addPatternCompleteHandler);
 				host.addPattern(downloader.file);
 			}
-
-			private function addListeners():void
-			{
-				
-			}
 			
 			/**
 			 * @private

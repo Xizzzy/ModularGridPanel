@@ -22,19 +22,13 @@ package utils
 	import utils.gzip.GZIPEncoder;
 	import utils.gzip.GZIPFile;
 	
-	//[Event(name="bufferReady",type="flash.events.Event")]
-	
 	public class Downloader extends EventDispatcher
 	{
 		private var fileData:ByteArray = new ByteArray();
-		private var fileStream:FileStream=new FileStream();
-		private var urlStream:URLStream=new URLStream();
-		
-		//private var bufferDownloaded:Boolean = false;
-		
-		//private var defaultBufferSize:uint = 50000;
-		
-		//public static const BUFFER_READY:String = "bufferReady";
+		private var uncompressedData:ByteArray;
+		private var fileStream:FileStream = new FileStream();
+		private var urlStream:URLStream = new URLStream();
+		private var encoder:GZIPEncoder = new GZIPEncoder();
 		
 		private var _file:File;
 		
@@ -92,8 +86,6 @@ package utils
 				//urlLoader.load(request);
 				
 				urlStream.load(request);
-				
-				//bufferDownloaded = false;
 			}
 		}
 
@@ -121,18 +113,6 @@ package utils
 			urlStream.readBytes(fileDataChunk, 0, urlStream.bytesAvailable);
 			
 			fileData.writeBytes(fileDataChunk, 0, fileDataChunk.length);
-			
-			//Alert.show("fileData:"+fileData.length, "Info", 4, mx.core.Application.application as Sprite);
-			
-			// buffering
-			/*
-			if(bufferDownloaded==false){
-				if(event.bytesLoaded > defaultBufferSize){
-					bufferDownloaded=true;
-					dispatchEvent(new Event("bufferReady"));
-				}
-			}
-			*/
 		}
 
 		/**
@@ -142,26 +122,28 @@ package utils
 		private function downloadComplete(event:Event):void
 		{
 			urlStream.close();
+			
+			fileData.position = 0;
+
 			try {
-				fileData.position = 0;
-				
-				var encoder:GZIPEncoder=new GZIPEncoder();
-				var gzipData:GZIPFile=encoder.parseGZIPData(fileData);
-				
-				fileData.clear();
-				
-				var uncompressedData:ByteArray=gzipData.getCompressedData();
+				var gzipData:GZIPFile = encoder.parseGZIPData(fileData);
+				uncompressedData = gzipData.getCompressedData();
 				uncompressedData.uncompress(CompressionAlgorithm.DEFLATE);
-	
-				fileStream.open(_file, FileMode.WRITE);
-				fileStream.writeBytes(uncompressedData, 0, uncompressedData.length);
-				fileStream.close();
-				
-				//Alert.show("uncompressedData:"+uncompressedData.length+"\r\nwriteTo:"+_file.nativePath, "Info", 4, mx.core.Application.application as Sprite);
-				dispatchEvent(event);
+				//Alert.show("fileData:"+fileData.length+"\r\nwriteTo:"+_file.nativePath, "Info", 4, mx.core.Application.application as Sprite);
 			} catch (error:Error) {
-				Alert.show(error.message, "Error", 4, mx.core.Application.application as Sprite);
-			} 
+				//Alert.show(error.message, "Error", 4, mx.core.Application.application as Sprite);
+				uncompressedData = fileData;
+			}
+			
+			fileData.clear();
+			
+			fileStream.open(_file, FileMode.WRITE);
+			fileStream.writeBytes(uncompressedData, 0, uncompressedData.length);
+			fileStream.close();
+			
+			uncompressedData.clear();
+			
+			dispatchEvent(event);
 		}
 
 		/**
